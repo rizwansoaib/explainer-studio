@@ -7797,7 +7797,12 @@
     d.items.forEach(item => {
       if (item.hidden) return;
       if (filterVectorOnly && !item.onVector) return;
-      if (item.step != null && item.step !== -1 && item.step !== stepIdx) return;
+      let stepState = 'always';
+      if (item.step != null && item.step !== -1) {
+        if (item.step > stepIdx) return; // Reveal progressively as sentences advance!
+        stepState = item.step === stepIdx ? 'active' : 'past';
+      }
+      item._stepState = stepState;
       const isSel = d.liveEdit && selSet.has(item.id);
       let ix = item.x, iy = item.y, iw = item.w, ih = item.h;
       if (item.fromId && item.toId && itemById.has(item.fromId) && itemById.has(item.toId)) {
@@ -8000,18 +8005,92 @@
       const glowBlur = (baseGlow * scale) + (isSel ? 8 * scale : 0) + animExtraGlow;
 
       if (item.type === 'card') {
-        c.fillStyle = 'rgba(13, 19, 36, 0.88)';
-        c.strokeStyle = col; c.lineWidth = (isSel ? 3.5 : 2.2) * scale;
-        c.shadowColor = col; c.shadowBlur = glowBlur;
-        roundRect(c, x, y, w, h, 14 * scale); c.fill(); c.stroke(); c.shadowBlur = 0; c.setLineDash([]);
-        c.fillStyle = '#ffffff';
-        c.font = `800 ${Math.round(Math.min(26, Math.max(16, h * 0.28)) * scale * txtScale)}px "Space Grotesk", Inter, sans-serif`;
-        c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillText(titleTxt || 'Card Title', x + w / 2, y + h * (item.sub ? 0.38 : 0.5));
+        const isActiveStep = item._stepState === 'active';
+        const isPastStep = item._stepState === 'past';
+        if (isPastStep) c.globalAlpha *= 0.62;
+        if (isActiveStep) {
+          const pulseS = 1.03 + Math.sin(t * 4.2) * 0.012;
+          c.translate(x + w / 2, y + h / 2);
+          c.scale(pulseS, pulseS);
+          c.translate(-(x + w / 2), -(y + h / 2));
+        }
+        // Studio Glassmorphism Card with top accent sheen & soft elevation shadow
+        const cardGrad = c.createLinearGradient(x, y, x, y + h);
+        cardGrad.addColorStop(0, isActiveStep ? 'rgba(22, 33, 62, 0.96)' : 'rgba(15, 23, 42, 0.93)');
+        cardGrad.addColorStop(1, 'rgba(9, 13, 26, 0.96)');
+        c.fillStyle = cardGrad;
+        c.strokeStyle = isActiveStep ? '#ffffff' : col;
+        c.lineWidth = (isSel ? 3.5 : isActiveStep ? 3.2 : 2.1) * scale;
+        c.shadowColor = isActiveStep ? col : 'rgba(0,0,0,0.45)';
+        c.shadowBlur = isActiveStep ? Math.max(22 * scale, glowBlur * 1.6) : Math.max(14 * scale, glowBlur * 0.7);
+        c.shadowOffsetY = isActiveStep ? 0 : 6 * scale;
+        roundRect(c, x, y, w, h, 16 * scale); c.fill(); c.stroke();
+        c.shadowBlur = 0; c.shadowOffsetY = 0; c.setLineDash([]);
+
+        // Top color accent bar & subtle inner sheen
+        c.save();
+        roundRect(c, x + 1, y + 1, w - 2, h - 2, 15 * scale);
+        c.clip();
+        const topGlow = c.createLinearGradient(x, y, x, y + h * 0.36);
+        topGlow.addColorStop(0, hexToRgba(col, isActiveStep ? 0.30 : 0.16));
+        topGlow.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = topGlow;
+        c.fillRect(x, y, w, h * 0.36);
+        c.fillStyle = col;
+        c.fillRect(x, y, w, Math.max(4, 4.5 * scale));
+        c.restore();
+
+        // Optional Step Number Pill (01, 02...) when step >= 0
+        if (item.step != null && item.step >= 0) {
+          const sn = String(item.step + 1).padStart(2, '0');
+          c.save();
+          c.fillStyle = isActiveStep ? col : hexToRgba(col, 0.24);
+          roundRect(c, x + 10 * scale, y + 10 * scale, 28 * scale, 20 * scale, 6 * scale); c.fill();
+          c.fillStyle = isActiveStep ? '#090d16' : col;
+          c.font = `800 ${Math.round(11 * scale)}px "JetBrains Mono", monospace`;
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText(sn, x + 24 * scale, y + 20 * scale);
+          c.restore();
+        }
+
+        // Auto-fit & 2-line wrap helper so titles & subtitles NEVER clip outside the card!
+        const drawWrapped = (textStr, cx, cy, maxTextW, basePx, weight, colorStr, maxLines = 2) => {
+          let fs = basePx;
+          c.font = `${weight} ${Math.round(fs)}px "Space Grotesk", Inter, sans-serif`;
+          const words = String(textStr || '').split(/\s+/).filter(Boolean);
+          let wrapped = [];
+          const buildLines = () => {
+            wrapped = [];
+            let cur = '';
+            words.forEach(wd => {
+              const test = cur ? (cur + ' ' + wd) : wd;
+              if (c.measureText(test).width > maxTextW && cur) {
+                wrapped.push(cur); cur = wd;
+              } else { cur = test; }
+            });
+            if (cur) wrapped.push(cur);
+          };
+          buildLines();
+          while ((wrapped.length > maxLines || wrapped.some(ln => c.measureText(ln).width > maxTextW)) && fs > 11 * scale) {
+            fs *= 0.88;
+            c.font = `${weight} ${Math.round(fs)}px "Space Grotesk", Inter, sans-serif`;
+            buildLines();
+          }
+          wrapped = wrapped.slice(0, maxLines);
+          const lh = fs * 1.2;
+          const sy = cy - ((wrapped.length - 1) * lh) / 2;
+          c.fillStyle = colorStr;
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          wrapped.forEach((ln, li) => c.fillText(ln, cx, sy + li * lh));
+        };
+
+        const padX = Math.max(14 * scale, w * 0.08);
+        const maxTW = Math.max(40, w - padX * 2);
+        const titleFs = Math.min(25 * scale, Math.max(14 * scale, h * 0.25)) * txtScale;
+        const subFs = Math.min(16 * scale, Math.max(11 * scale, h * 0.16)) * txtScale;
+        drawWrapped(titleTxt || 'Card Title', x + w / 2, y + h * (item.sub ? 0.40 : 0.52), maxTW, titleFs, 800, '#ffffff', 2);
         if (item.sub) {
-          c.fillStyle = '#cbd5e1';
-          c.font = `600 ${Math.round(Math.min(17, Math.max(12, h * 0.18)) * scale * txtScale)}px Inter, sans-serif`;
-          c.fillText(item.sub, x + w / 2, y + h * 0.7);
+          drawWrapped(item.sub, x + w / 2, y + h * 0.72, maxTW, subFs, 600, '#cbd5e1', 2);
         }
       } else if (item.type === 'zone') {
         c.fillStyle = hexToRgba(col, 0.09);

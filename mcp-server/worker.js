@@ -47,7 +47,8 @@ const CAPABILITIES = {
     { id: 'salesFunnel', useOnlyFor: 'Marketing / Sales conversion funnel', defaultVal: '100K -> 4.2K' },
     { id: 'budgetSplit', useOnlyFor: 'Budget / Allocation ratio split', defaultVal: '50 / 30 / 20' }
   ],
-  diagramBoardLayouts: ['flow', 'row', 'grid', 'stack', 'hub', 'comparison'],
+  diagramBoardLayouts: ['flow', 'row', 'grid', 'stack', 'hub', 'comparison', 'timeline', 'architecture'],
+  themes: ['midnightCyber', 'appleEditorial', 'fireshipDark', 'emeraldTech', 'sunsetCreator'],
   nodeTypes: ['card', 'image', 'badge', 'textTitle', 'text', 'textNote'],
   threejsScenes: [
     { id: 'networkGlobe', desc: '3D wireframe Earth + orbital packet rings (DNS, Internet, Cloud, Global scale)' },
@@ -138,6 +139,24 @@ function autoLayoutBoard(layout = 'flow', nodes = [], autoConnect = true, aspect
       h = Math.min(0.28, availH * 0.68);
       x = i % 2 === 0 ? (minX + (availW - (w * 2 + gap)) / 2) : (minX + (availW - (w * 2 + gap)) / 2 + w + gap);
       y = minY + Math.floor(i / 2) * (h + 0.05) + 0.04;
+    } else if (effLayout === 'timeline') {
+      const gap = 0.045;
+      w = Math.min(0.22, (availW - gap * (n - 1)) / n);
+      h = Math.min(0.20, availH * 0.45);
+      const startX = minX + (availW - (w * n + gap * (n - 1))) / 2;
+      x = startX + i * (w + gap);
+      y = i % 2 === 0 ? (minY + 0.03) : (minY + availH - h - 0.02);
+    } else if (effLayout === 'architecture') {
+      const tiers = Math.min(3, Math.max(2, Math.ceil(n / 2)));
+      const tier = Math.floor((i * tiers) / n);
+      const inTier = list.filter((_, idx) => Math.floor((idx * tiers) / n) === tier);
+      const posInTier = list.slice(0, i).filter((_, idx) => Math.floor((idx * tiers) / n) === tier).length;
+      const gapX = 0.05, gapY = 0.05;
+      w = Math.min(0.28, (availW - gapX * (inTier.length - 1)) / inTier.length);
+      h = Math.min(0.16, (availH - gapY * (tiers - 1)) / tiers);
+      const sx = minX + (availW - (inTier.length * w + gapX * (inTier.length - 1))) / 2;
+      x = sx + posInTier * (w + gapX);
+      y = minY + tier * (h + gapY);
     } else if (effLayout === 'hub') {
       if (i === 0) {
         w = 0.24; h = 0.16;
@@ -384,7 +403,7 @@ const TOOLS = [
                 type: 'object',
                 description: 'RECOMMENDED FOR ALL TOPICS: Custom interactive diagram board with auto-layout and animated glowing flow arrows',
                 properties: {
-                  layout: { type: 'string', enum: ['flow', 'row', 'grid', 'stack', 'hub', 'comparison'], default: 'flow' },
+                  layout: { type: 'string', enum: ['flow', 'row', 'grid', 'stack', 'hub', 'comparison', 'timeline', 'architecture'], default: 'flow' },
                   autoConnect: { type: 'boolean', default: true },
                   revealStepByStep: { type: 'boolean', default: false, description: 'If true, reveals nodes progressively per sentence' },
                   nodes: {
@@ -569,7 +588,7 @@ async function handleJsonRpc(msg) {
         result: {
           protocolVersion: params?.protocolVersion || '2025-03-26',
           capabilities: { tools: {} },
-          serverInfo: { name: 'explainer-studio-remote-mcp', version: '2.0.0' }
+          serverInfo: { name: 'explainer-studio-remote-mcp', version: '3.0.0' }
         }
       };
     }
@@ -596,7 +615,7 @@ export default {
     if (request.method === 'GET') {
       return new Response(JSON.stringify({
         name: 'explainer-studio-remote-mcp',
-        version: '2.0.0',
+        version: '3.0.0',
         status: 'online',
         mcpEndpoint: `${url.origin}/mcp`,
         studioUrl: STUDIO_URL,
