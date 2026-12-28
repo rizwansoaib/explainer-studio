@@ -2785,6 +2785,8 @@
             <button class="btn sm" id="toolLineBtn" data-dtool="drawLine" title="Drag mouse to draw Lines, Arrows, or Vertical-End Brackets">📏 Line</button>
             <button class="btn sm primary" id="stageAddTextBtn" title="Add editable text directly onto live preview">+ Text</button>
             <button class="btn sm" id="stageAddLineBtn" title="Quick add smart flow arrow">+ Arrow</button>
+            <label class="btn sm" id="stageUploadImgLbl" title="Upload an AI-generated or local image directly onto the live diagram board" style="cursor:pointer;">🖼 +Image<input type="file" id="stageQuickImgUpload" accept="image/*" style="display:none;" /></label>
+            <button class="btn sm" id="stageConnectNodesBtn" title="Connect selected cards/images (or all nodes) with animated glowing flow arrows">🔗 Connect</button>
           </div>
           <div class="qb-group">
             <button class="btn sm" id="stageSelectAllBtn" title="Select all live board elements (Ctrl/Cmd+A)">☑ Select All</button>
@@ -2885,6 +2887,7 @@
           <option value="1" selected>1.0×</option>
           <option value="1.5">1.5×</option>
         </select>
+        <button class="btn sm fx-clean-btn" id="previewSafeZoneBtn" title="Toggle 9:16 Shorts/Reels Safe-Zone preview guide (Like/Comment/Description overlay — never baked into export)">📱 9:16 Safe</button>
         <button class="btn sm fx-clean-btn" id="previewFocusVfxBtn" title="One-click Focus Mode: stops shake, booming circles, blur &amp; distractions">🎯 Focus</button>
         <button class="btn sm fx-clean-btn" id="previewCleanVfxBtn" title="Single-click toggle all VFX &amp; Camera Off for clean preview">✨ VFX On</button>
         <button class="btn sm fx-clean-btn" id="previewCleanSfxBtn" title="Single-click toggle Studio Audio FX &amp; Ambient Bed Off for clean SFX in preview">🎛 FX On</button>
@@ -5231,7 +5234,7 @@
     selectedTokenIds: [],
     wordMultiSelect: false,
     bgImage: null,
-    layout: { pillShape: 'rounded', align: 'center', textCase: 'none', tracking: 0, lineHeight: 1.28, gradientText: false, gradColor2: '#38bdf8', strokeWidth: 0, strokeColor: '#000000', shadowBlur: 0, ...clone(PRESETS.saas.layout) },
+    layout: { pillShape: 'rounded', align: 'center', textCase: 'none', tracking: 0, lineHeight: 1.28, gradientText: false, gradColor2: '#38bdf8', strokeWidth: 0, strokeColor: '#000000', shadowBlur: 0, safeZone916: true, showSafeZoneGuide: false, ...clone(PRESETS.saas.layout) },
     anim: { exit: 'fadeUp', ...clone(PRESETS.saas.anim) },
     camera: { enabled: true, speed: 1, lensCurve: false, ruleThirds: false, parallax: false, ambientGlow: true, ...clone(PRESETS.saas.camera) },
     vfx: { vfxEnabled: true, bgEnabled: true, opticalEnabled: true, overlaysEnabled: true, focusMode: false, noShake: false, noBoomCircles: false, noBlur: false, noDistractions: false, diagramAutoSteady: true, bloom: 0, temp: 0, motionTrail: 0, godRays: false, dustMotes: false, holoGrid: false, prismEdge: false, beatBorder: false, audioViz: false, ...clone(PRESETS.saas.vfx) },
@@ -7789,12 +7792,37 @@
 
     const selSet = new Set(d.selectedItemIds || []);
     if (d.selectedItemId) selSet.add(d.selectedItemId);
+    const itemById = new Map();
+    d.items.forEach(it => { if (it && it.id) itemById.set(it.id, it); });
     d.items.forEach(item => {
       if (item.hidden) return;
       if (filterVectorOnly && !item.onVector) return;
-      if (item.step !== -1 && item.step !== stepIdx) return;
+      if (item.step != null && item.step !== -1 && item.step !== stepIdx) return;
       const isSel = d.liveEdit && selSet.has(item.id);
-      drawSingleLiveItem(c, item, item.x * W, item.y * H, item.w * W, item.h * H, t, scale, isSel);
+      let ix = item.x, iy = item.y, iw = item.w, ih = item.h;
+      if (item.fromId && item.toId && itemById.has(item.fromId) && itemById.has(item.toId)) {
+        const a = itemById.get(item.fromId), b = itemById.get(item.toId);
+        const ax = a.x + (a.w || 0.2) / 2, ay = a.y + (a.h || 0.16) / 2;
+        const bx = b.x + (b.w || 0.2) / 2, by = b.y + (b.h || 0.16) / 2;
+        const dx = bx - ax, dy = by - ay;
+        if (Math.abs(dx) >= Math.abs(dy)) {
+          ix = dx >= 0 ? (a.x + (a.w || 0.2)) : a.x;
+          iy = ay;
+          const tx = dx >= 0 ? b.x : (b.x + (b.w || 0.2));
+          iw = tx - ix;
+          ih = by - iy;
+        } else {
+          ix = ax;
+          iy = dy >= 0 ? (a.y + (a.h || 0.16)) : a.y;
+          const ty = dy >= 0 ? b.y : (b.y + (b.h || 0.16));
+          iw = bx - ix;
+          ih = ty - iy;
+        }
+      } else if (item.x2 != null && item.y2 != null) {
+        iw = item.x2 - item.x;
+        ih = item.y2 - item.y;
+      }
+      drawSingleLiveItem(c, item, ix * W, iy * H, iw * W, ih * H, t, scale, isSel);
     });
 
     // Smart Alignment Dashed Guides (horizontal & vertical) while dragging
@@ -8731,7 +8759,19 @@
         });
         c.stroke();
       } else if (item.type === 'image') {
-        const imgObj = item.imgKey ? diagElemImgStore.get(item.imgKey) : null;
+        const srcUrl = item.imgData || item.imageUrl || '';
+        if (srcUrl && (!item.imgKey || !diagElemImgStore.has(item.imgKey))) {
+          const k = item.imgKey || ('url_' + (item.id || Math.random().toString(36).slice(2)));
+          item.imgKey = k;
+          if (!diagElemImgStore.has(k)) {
+            const im = new Image();
+            im.crossOrigin = 'anonymous';
+            im.src = srcUrl;
+            diagElemImgStore.set(k, im);
+          }
+        }
+        const _rawImg = item.imgKey ? diagElemImgStore.get(item.imgKey) : null;
+        const imgObj = (_rawImg && _rawImg.complete && _rawImg.naturalWidth > 0) ? _rawImg : null;
         const frame = item.imgFrame || 'rounded';
         const fit = item.imgFit || 'cover';
         const hasCaption = !!(item.title || item.sub);
@@ -10566,15 +10606,19 @@
     const sElapsed = activeSentence ? Math.max(0, t - activeSentence.start) : 1;
     const p = Math.min(1, sElapsed / 0.48);
     const ep = 1 - Math.pow(1 - p, 3);
-    const areaH = d.showCaptions ? H * 0.77 : H * 0.94;
-    const areaTop = H * 0.03;
+    const isSafe916 = state.aspect === '9:16' && state.layout.safeZone916 !== false;
+    const isBoardMode = d.mode === 'board' || d.mode === 'live';
+    const areaTop = isSafe916 ? H * 0.10 : H * 0.03;
+    const areaH = isSafe916 ? (d.showCaptions ? H * 0.49 : H * 0.64) : (d.showCaptions ? H * 0.77 : H * 0.94);
 
-    const tplObj = DIAGRAM_TEMPLATES[d.template] || DIAGRAM_TEMPLATES.macAddress;
+    const tplObj = (!isBoardMode && d.mode !== 'image' && DIAGRAM_TEMPLATES[d.template])
+      ? DIAGRAM_TEMPLATES[d.template]
+      : { name: 'Custom Diagram', stepNames: [] };
     const totalSteps = d.mode === 'image'
       ? Math.max(1, d.steps.length)
-      : d.mode === 'board'
+      : isBoardMode
         ? Math.max(1, state.sentences.length)
-        : (tplObj.stepNames.length || 5);
+        : Math.max(1, (tplObj.stepNames && tplObj.stepNames.length) || 5);
     let clampedStep = Math.min(stepIdx, totalSteps - 1);
     if (d.mode === 'image' && d.steps.length > 0) {
       const dur = Math.max(1, state.playback.duration || d.steps.length * 2.5);
@@ -10586,7 +10630,7 @@
     }
     const stepTitle = d.mode === 'image'
       ? (d.steps[clampedStep]?.label || `Step ${clampedStep + 1}`)
-      : d.mode === 'board'
+      : isBoardMode
         ? 'Live Interactive Board'
         : (tplObj.stepNames[clampedStep] || `Step ${clampedStep + 1}`);
 
@@ -10605,7 +10649,7 @@
     c.fillText(badgeTxt, 42 * scale, 37 * scale);
     c.restore();
 
-    if (d.mode === 'board') {
+    if (isBoardMode) {
       if (!d.items.length) {
         c.save();
         c.fillStyle = 'rgba(15, 23, 42, 0.55)';
@@ -11803,7 +11847,8 @@
       const tracking = (state.layout.tracking || 0) * scale;
       if ('letterSpacing' in c) c.letterSpacing = `${tracking.toFixed(1)}px`;
       const spaceW = fontSize * 0.32;
-      const maxW = isStacked ? W * 0.48 : isLower ? W * 0.72 : W * 0.82;
+      const isSafe916Cap = state.aspect === '9:16' && state.layout.safeZone916 !== false;
+      const maxW = isSafe916Cap ? W * 0.74 : (isStacked ? W * 0.48 : isLower ? W * 0.72 : W * 0.82);
 
       const lines = [];
       let cur = [], lw = 0;
@@ -11822,18 +11867,20 @@
 
       const lineH = fontSize * (state.layout.lineHeight || 1.28);
       const totalH = lines.length * lineH;
-      const startY = diagCaptionMode ? (H * 0.88 - totalH / 2 + lineH / 2)
-        : isLower ? (H * 0.82 - totalH / 2 + lineH / 2)
+      const capCenterY = isSafe916Cap ? H * 0.67 : H * 0.88;
+      const capCenterX = isSafe916Cap ? W * 0.44 : W * 0.5;
+      const startY = diagCaptionMode ? (capCenterY - totalH / 2 + lineH / 2)
+        : isLower ? ((isSafe916Cap ? H * 0.66 : H * 0.82) - totalH / 2 + lineH / 2)
         : isTopBanner ? (H * 0.18 - totalH / 2 + lineH / 2)
-        : (H / 2 - totalH / 2 + lineH / 2);
+        : ((isSafe916Cap ? H * 0.44 : H / 2) - totalH / 2 + lineH / 2);
       if (diagCaptionMode) {
         c.save();
         const capH = totalH + 30 * scale;
-        const capW = Math.min(W * 0.92, Math.max(...lines.map(l => l.width), W * 0.35) + 64 * scale);
-        c.fillStyle = 'rgba(8, 12, 24, 0.78)';
-        c.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        const capW = Math.min(isSafe916Cap ? W * 0.80 : W * 0.92, Math.max(...lines.map(l => l.width), W * 0.35) + 56 * scale);
+        c.fillStyle = 'rgba(8, 12, 24, 0.84)';
+        c.strokeStyle = 'rgba(255, 255, 255, 0.16)';
         c.lineWidth = 1.5 * scale;
-        roundRect(c, (W - capW) / 2, H * 0.88 - capH / 2, capW, capH, 16 * scale);
+        roundRect(c, capCenterX - capW / 2, capCenterY - capH / 2, capW, capH, 16 * scale);
         c.fill(); c.stroke();
         c.restore();
       }
@@ -11918,9 +11965,9 @@
 
       lines.forEach((line, lIdx) => {
         const effAlign = diagCaptionMode ? 'center' : (isLower ? 'left' : (state.layout.align || 'center'));
-        let curX = effAlign === 'left' ? (isLower ? W * 0.08 + 44 * scale : W * 0.09)
-          : effAlign === 'right' ? (W * 0.91 - line.width)
-          : (W / 2 - line.width / 2);
+        let curX = effAlign === 'left' ? (isLower ? W * 0.06 + 36 * scale : W * 0.06)
+          : effAlign === 'right' ? ((isSafe916Cap ? W * 0.82 : W * 0.91) - line.width)
+          : ((isSafe916Cap ? capCenterX : W / 2) - line.width / 2);
         const baseY = startY + lIdx * lineH;
 
         line.words.forEach(({ tok, w, ovScale, label }) => {
@@ -13574,6 +13621,53 @@
       if (!isBlankPreview && state.motionGfx && state.motionGfx.enabled) {
         drawRemotionMotionGfx(c, W, H, t, scale, activeSentence);
       }
+      // 9:16 YouTube Shorts / Reels Safe-Zone Guide (PREVIEW ONLY — never baked into HD export)
+      if (c === ctx && state.aspect === '9:16' && state.layout && state.layout.showSafeZoneGuide) {
+        c.save();
+        const topH = H * 0.10;
+        const botY = H * 0.76;
+        const rightX = W * 0.84;
+        c.fillStyle = 'rgba(244, 63, 94, 0.14)';
+        c.fillRect(0, 0, W, topH);
+        c.fillRect(0, botY, W, H - botY);
+        c.fillRect(rightX, topH, W - rightX, botY - topH);
+        c.strokeStyle = 'rgba(34, 197, 94, 0.85)';
+        c.lineWidth = 2.5 * scale;
+        c.setLineDash([12 * scale, 8 * scale]);
+        c.strokeRect(W * 0.03, topH, rightX - W * 0.04, botY - topH - 6 * scale);
+        c.setLineDash([]);
+        c.fillStyle = 'rgba(34, 197, 94, 0.92)';
+        c.font = `800 ${Math.round(16 * scale)}px Inter, sans-serif`;
+        c.textAlign = 'left'; c.textBaseline = 'top';
+        c.fillText('✓ 9:16 SAFE VIEW AREA (UNOBSTRUCTED)', W * 0.045, topH + 10 * scale);
+        const icons = [
+          { ico: '❤', lbl: 'Like', y: H * 0.50 },
+          { ico: '💬', lbl: 'Comment', y: H * 0.57 },
+          { ico: '↗', lbl: 'Share', y: H * 0.64 },
+          { ico: '🎵', lbl: 'Audio', y: H * 0.71 }
+        ];
+        icons.forEach(ic => {
+          const cx = W * 0.92;
+          c.fillStyle = 'rgba(15, 23, 42, 0.65)';
+          c.beginPath(); c.arc(cx, ic.y, 26 * scale, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1.5 * scale; c.stroke();
+          c.fillStyle = '#f8fafc';
+          c.font = `700 ${Math.round(22 * scale)}px sans-serif`;
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText(ic.ico, cx, ic.y);
+          c.fillStyle = 'rgba(248, 250, 252, 0.75)';
+          c.font = `600 ${Math.round(12 * scale)}px Inter, sans-serif`;
+          c.fillText(ic.lbl, cx, ic.y + 34 * scale);
+        });
+        c.fillStyle = 'rgba(248, 250, 252, 0.85)';
+        c.font = `800 ${Math.round(20 * scale)}px Inter, sans-serif`;
+        c.textAlign = 'left'; c.textBaseline = 'top';
+        c.fillText('@YourChannel  ·  [Subscribe]', W * 0.05, botY + 24 * scale);
+        c.fillStyle = 'rgba(203, 213, 225, 0.78)';
+        c.font = `500 ${Math.round(16 * scale)}px Inter, sans-serif`;
+        c.fillText('Shorts / Reels Description & Caption Zone (Keep text above this line)', W * 0.05, botY + 58 * scale);
+        c.restore();
+      }
       // RGB Split & Blur Pulse Cut overlays
       if (camOn && !stopBlur && !stopDistract && activeSentence) {
         const cEl2 = Math.max(0, t - activeSentence.start);
@@ -14525,7 +14619,8 @@
     const p = PRESETS[key];
     if (!p) return;
     state.preset = key;
-    state.layout = { pillShape: 'rounded', align: 'center', textCase: 'none', tracking: 0, lineHeight: 1.28, gradientText: false, gradColor2: '#38bdf8', strokeWidth: 0, strokeColor: '#000000', shadowBlur: 0, ...clone(p.layout) };
+    const _szKeep = { safeZone916: state.layout.safeZone916 !== false, showSafeZoneGuide: !!state.layout.showSafeZoneGuide };
+    state.layout = { pillShape: 'rounded', align: 'center', textCase: 'none', tracking: 0, lineHeight: 1.28, gradientText: false, gradColor2: '#38bdf8', strokeWidth: 0, strokeColor: '#000000', shadowBlur: 0, ...clone(p.layout), ..._szKeep };
     state.anim = { exit: 'fadeUp', ...clone(p.anim) };
     const prevCamOn = state.camera.enabled !== false;
     const prevVfxToggles = {
@@ -15019,6 +15114,92 @@
   document.getElementById('previewCleanVfxBtn').addEventListener('click', () => {
     setVfxMasterEnabled(state.vfx.vfxEnabled === false, true);
   });
+  document.getElementById('previewSafeZoneBtn').addEventListener('click', () => {
+    if (state.aspect !== '9:16') applyAspect('9:16');
+    state.layout.showSafeZoneGuide = !state.layout.showSafeZoneGuide;
+    state.layout.safeZone916 = true;
+    const btn = document.getElementById('previewSafeZoneBtn');
+    if (btn) btn.classList.toggle('active', !!state.layout.showSafeZoneGuide);
+    toast(state.layout.showSafeZoneGuide
+      ? '📱 9:16 Safe-Zone Guide ON (preview only — captions & diagrams auto-lifted)'
+      : '9:16 Safe-Zone Guide hidden (auto-protection still active)');
+  });
+  document.getElementById('stageQuickImgUpload').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      const img = new Image();
+      img.onload = () => {
+        pushDiagUndo();
+        state.diagram.enabled = true;
+        state.diagram.mode = 'board';
+        document.getElementById('diagEnableSwitch').classList.add('on');
+        const key = 'qimg_' + Date.now();
+        diagElemImgStore.set(key, img);
+        const idx = state.diagram.items.filter(x => x.type === 'image' || x.type === 'card').length;
+        const item = {
+          id: 'di_' + (diagItemIdCounter++),
+          type: 'image',
+          title: f.name.replace(/\.[^.]+$/, '').slice(0, 26),
+          sub: '',
+          imgKey: key,
+          imgData: dataUrl,
+          imgFrame: 'rounded',
+          imgFit: 'cover',
+          color: state.layout.accentColor || '#38bdf8',
+          x: Math.min(0.65, 0.08 + (idx % 3) * 0.28),
+          y: Math.min(0.45, 0.14 + Math.floor(idx / 3) * 0.24),
+          w: 0.26,
+          h: 0.24,
+          step: -1,
+          anim: 'pop'
+        };
+        state.diagram.items.push(item);
+        state.diagram.selectedItemId = item.id;
+        state.diagram.selectedItemIds = [item.id];
+        renderDiagramStepUI();
+        toast('🖼 Image added to Live Board! Select 2+ items & click 🔗 Connect to add animated arrows.');
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(f);
+    e.target.value = '';
+  });
+  document.getElementById('stageConnectNodesBtn').addEventListener('click', () => {
+    const selIds = (state.diagram.selectedItemIds && state.diagram.selectedItemIds.length >= 2)
+      ? state.diagram.selectedItemIds
+      : state.diagram.items.filter(x => ['card', 'image', 'badge', 'text', 'textTitle', 'textNote'].includes(x.type)).map(x => x.id);
+    if (selIds.length < 2) {
+      toast('Add or select at least 2 cards/images to connect with animated arrows');
+      return;
+    }
+    pushDiagUndo();
+    let added = 0;
+    for (let i = 0; i < selIds.length - 1; i++) {
+      const aId = selIds[i], bId = selIds[i + 1];
+      const exists = state.diagram.items.some(x => x.fromId === aId && x.toId === bId);
+      if (exists) continue;
+      state.diagram.items.push({
+        id: 'di_' + (diagItemIdCounter++),
+        type: 'flowLine',
+        fromId: aId,
+        toId: bId,
+        title: `Step ${i + 1}`,
+        color: state.layout.accentColor || '#38bdf8',
+        lineStyle: 'straight',
+        linePattern: 'flow',
+        lineHeads: 'end',
+        lineWidth: 4,
+        x: 0.2, y: 0.3, w: 0.2, h: 0.01,
+        step: -1
+      });
+      added++;
+    }
+    renderDiagramStepUI();
+    toast(added ? `🔗 Connected with ${added} animated flow arrow${added > 1 ? 's' : ''}!` : 'Selected nodes are already connected');
+  });
   document.getElementById('previewFocusVfxBtn').addEventListener('click', () => {
     setVfxFocusPreset(state.vfx.focusMode ? 'full' : 'focus', true);
   });
@@ -15422,11 +15603,14 @@
     if (p.three3d) state.three3d = { ...state.three3d, ...p.three3d };
     if (p.motionGfx) state.motionGfx = { ...state.motionGfx, ...p.motionGfx };
     if (p.diagram) {
+      const hasItems = Array.isArray(p.diagram.items) && p.diagram.items.length > 0;
+      const resolvedMode = hasItems ? 'board' : ((p.diagram.mode === 'live') ? 'board' : (p.diagram.mode || 'board'));
       state.diagram = {
         ...state.diagram,
         ...p.diagram,
-        steps: Array.isArray(p.diagram.steps) ? clone(p.diagram.steps) : state.diagram.steps,
-        items: Array.isArray(p.diagram.items) ? clone(p.diagram.items) : state.diagram.items
+        mode: resolvedMode,
+        steps: Array.isArray(p.diagram.steps) ? clone(p.diagram.steps) : [],
+        items: hasItems ? clone(p.diagram.items) : []
       };
       const enSw = document.getElementById('diagEnableSwitch');
       if (enSw) enSw.classList.toggle('on', !!state.diagram.enabled);
@@ -15451,20 +15635,25 @@
           sfx: { ...clone(state.sfx), ...(sc.sfx || {}) },
           bgImage: null,
           diagImage: null,
-          diagram: {
-            enabled: !!(sc.diagram && sc.diagram.enabled),
-            mode: (sc.diagram && sc.diagram.mode) || 'vector',
-            category: 'all',
-            showCaptions: !sc.diagram || sc.diagram.showCaptions !== false,
-            liveEdit: true,
-            template: (sc.diagram && sc.diagram.template) || 'macAddress',
-            customVal: (sc.diagram && sc.diagram.customVal) || state.diagram.customVal,
-            heightRatio: 0.56,
-            zoomStrength: 1.35,
-            itemScope: 'all',
-            steps: clone((sc.diagram && sc.diagram.steps) || []),
-            items: clone((sc.diagram && sc.diagram.items) || [])
-          },
+          diagram: (() => {
+            const scD = sc.diagram || {};
+            const scHasItems = Array.isArray(scD.items) && scD.items.length > 0;
+            const scMode = scHasItems ? 'board' : (scD.mode === 'live' ? 'board' : (scD.mode || 'board'));
+            return {
+              enabled: !!scD.enabled,
+              mode: scMode,
+              category: 'all',
+              showCaptions: scD.showCaptions !== false,
+              liveEdit: true,
+              template: (scMode === 'vector' && scD.template && DIAGRAM_TEMPLATES[scD.template]) ? scD.template : '',
+              customVal: scD.customVal || '',
+              heightRatio: 0.56,
+              zoomStrength: 1.35,
+              itemScope: 'all',
+              steps: clone(scD.steps || []),
+              items: scHasItems ? clone(scD.items) : []
+            };
+          })(),
           three3d: { ...clone(state.three3d), ...(sc.three3d || {}) },
           motionGfx: { ...clone(state.motionGfx), ...(sc.motionGfx || {}) },
           tokenOverrides: {}
@@ -19477,7 +19666,7 @@ export const RemotionRoot: React.FC = () => (
     state.diagram.category = sc.diagram.category || 'all';
     state.diagram.showCaptions = sc.diagram.showCaptions !== false;
     state.diagram.liveEdit = sc.diagram.liveEdit !== false;
-    state.diagram.template = sc.diagram.template || 'macAddress';
+    state.diagram.template = (sc.diagram.mode === 'vector' && sc.diagram.template && DIAGRAM_TEMPLATES[sc.diagram.template]) ? sc.diagram.template : '';
     if (sc.diagram.customVal != null) {
       state.diagram.customVal = sc.diagram.customVal;
       const cvInp = document.getElementById('diagCustomVal');
