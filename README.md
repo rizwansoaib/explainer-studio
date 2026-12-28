@@ -1,17 +1,20 @@
+<div align="center">
+
 # 🎬 Explainer Studio
 
-### Turn Any AI Prompt into a Broadcast-Grade Animated Explainer Video — 100% Free, Zero Backend, Zero Watermarks.
+**Zero-Backend Browser Video Engine · Interactive Diagrams · Three.js 3D · Remotion Motion Graphics · Remote Gemini MCP Server**
 
-[](https://rizwansoaib.github.io/explainer-studio/)
-[](https://explainer-studio.rizwansoaib.workers.dev/)
-[](#%EF%B8%8F-explainer-studio-vs-paid-ai-video-platforms)
-[](#-studio-grade-features)
-[](#-studio-grade-features)
-[](https://github.com/rizwansoaib/explainer-studio/stargazers)
+[![Live Studio](https://img.shields.io/badge/▶_Live_Studio-GitHub_Pages-6366f1?style=for-the-badge)](https://rizwansoaib.github.io/explainer-studio/)
+[![Remote MCP](https://img.shields.io/badge/⚡_Remote_MCP-Cloudflare_Worker-f97316?style=for-the-badge)](https://explainer-studio.rizwansoaib.workers.dev/)
+[![Zero Backend](https://img.shields.io/badge/Zero_Backend-100%25_Client--Side-22c55e?style=for-the-badge)](#-why-explainer-studio-is-a-masterpiece)
+[![Export](https://img.shields.io/badge/Export-4K_60FPS_MP4%2FWebM-38bdf8?style=for-the-badge)](#-studio-grade-features)
+[![Price](https://img.shields.io/badge/Price-$0_Forever-10b981?style=for-the-badge)](#%EF%B8%8F-explainer-studio-vs-paid-ai-video-platforms)
+[![Stars](https://img.shields.io/github/stars/rizwansoaib/explainer-studio?style=for-the-badge&color=f59e0b)](https://github.com/rizwansoaib/explainer-studio/stargazers)
 
-> **Prompt Gemini, Claude, or Cursor → Get a 1-Click Compressed Studio Link → Export Unlimited 4K 60fps MP4/WebM or React/Remotion Code.**
+[**Launch Studio →**](https://rizwansoaib.github.io/explainer-studio/) · [**MCP Health Check →**](https://explainer-studio.rizwansoaib.workers.dev/) · [**AI Agent Guide →**](./AGENT_GUIDE.md) · [**Gemini Skill / Gem Prompt →**](./SKILL.md) · [**20 Ready Prompts →**](#-10-copy-paste-prompt-examples) · [**Paid Comparisons →**](#%EF%B8%8F-explainer-studio-vs-paid-ai-video-platforms)
 
-**Quick Links:** [🚀 Open Live Studio](https://rizwansoaib.github.io/explainer-studio/) · [⚡ Gemini MCP](#-1-gemini-web-developer--mcp-mode-recommended) · [💎 Gems / Skills](#-2-gemini-gems--skills-mode-no-mcp-needed) · [🔥 10 Tech Prompts](#-10-copy-paste-prompt-examples) · [🎬 Reels & Shorts](#-5-instagram-reels-prompts-for-influencers--creators) · [⚔️ Paid Comparison](#%EF%B8%8F-explainer-studio-vs-paid-ai-video-platforms) · [☁️ Self-Host](#%EF%B8%8F-self-host-for-free-in-2-minutes)
+</div>
+
 ---
 
 ## 📖 Table of Contents
@@ -31,23 +34,24 @@
 - [☁️ Self-Host for Free in 2 Minutes](#%EF%B8%8F-self-host-for-free-in-2-minutes)
 - [🤝 Contributing & Support](#-contributing--support)
 - [👨‍💻 Developer & Connect](#-developer--connect)
+
 ---
 
 ## 🏆 Why Explainer Studio Is a Masterpiece
 
 Most AI video generators trap you behind **$240–$1,800/year subscriptions**, burn your monthly credits on generic stock-footage slideshows, slap ugly watermarks on free exports, and **cannot draw a single accurate technical diagram**.
 
-**Explainer Studio flips the entire model on its head.** It is a single-file, zero-backend, browser-native motion-graphics engine engineered specifically for **technical explainers, YouTube Shorts, Reels, architecture walkthroughs, product demos, and educational storytelling** — with a live **Model Context Protocol (MCP)** server built right in.
+**Explainer Studio flips the entire model on its head.** It is a single-file, zero-backend, browser-native motion-graphics engine engineered specifically for **technical explainers, Instagram Reels, YouTube Shorts, architecture walkthroughs, product demos, and educational storytelling** — with a live **Model Context Protocol (MCP)** server built right in.
 
 | 💡 What Makes It Unmatched | 🚀 Why It Matters to You |
 | :--- | :--- |
-| **💸 $0 Forever — No Credits, No Watermarks** | Render unlimited **720p, 1080p, 2K, and 4K videos at 30 or 60 FPS** directly on your GPU/browser. Zero paywalls, zero expiring monthly credits. |
+| **💸 $0 Forever — No Credits, No Watermarks** | Render unlimited **720p, 1080p, 2K, and 4K videos at 30 or 60 FPS** directly in your browser. Zero paywalls, zero expiring monthly credits. |
 | **🔌 Native Universal MCP Server (v3.0)** | Plug `https://explainer-studio.rizwansoaib.workers.dev/mcp` into Gemini, Claude, or Cursor. The AI plans a 4-scene storyboard, validates it, and hands you a **1-click live video URL**. |
 | **📊 Broadcast-Grade Animated Diagrams** | 8 intelligent auto-layouts (`flow`, `row`, `grid`, `stack`, `hub`, `comparison`, `timeline`, `architecture`), cumulative step-by-step spotlighting, glassmorphism cards, and **animated glowing flow arrows (`fromId → toId`)**. |
-| **🖼️ Custom Image Nodes + Dynamic Arrows** | Upload or attach any custom graphic/screenshot (`🖼 +Image`), connect nodes with `🔗 Connect`, and watch animated data packets travel between real visuals. |
-| **📱 Built-In 9:16 Shorts/Reels Safe Zones** | Toggle `📱 9:16 Safe` to preview YouTube Shorts, Instagram Reels, and TikTok UI overlays (like/comment/share buttons & captions) — plus automatic content lift so your explanations are **never hidden**. |
-| **🎯 1-Click Focus Mode (Zero Distractions)** | Hate shaky cameras, random boom circles, or hazy blur? Switch between `🎯 Focus`, `🧘 Calm`, and `✨ Full VFX` or toggle `📐 Auto-Steady Diagrams` for crisp, distraction-free teaching. |
-| **🧊 Three.js 3D + Remotion Spring Engine** | Mix **6 real-time WebGL Three.js 3D scenes** and **6 Remotion-style spring motion modules** — or export the entire project as a ready-to-render **`ExplainerComposition.tsx`** React/Remotion component. |
+| **🖼️ Custom Image Nodes + Dynamic Arrows** | Upload or attach any custom graphic/screenshot (`🖼 +Image`), wire nodes together with `🔗 Connect`, and watch animated data pulses travel between real visuals. |
+| **📱 Built-In 9:16 Shorts & Reels Safe Zones** | Toggle `📱 9:16 Safe` to preview YouTube Shorts, Instagram Reels, and TikTok UI overlays (like/comment/share buttons & captions) — with automatic content lift so explanations are **never hidden**. |
+| **🎯 1-Click Focus Mode (Zero Distractions)** | Switch instantly between `🎯 Focus`, `🧘 Calm`, and `✨ Full VFX`, or toggle `📐 Auto-Steady Diagrams` and `🚫 No Shaky` for crisp, distraction-free teaching. |
+| **🧊 Three.js 3D + Remotion Spring Engine** | Mix **6 real-time WebGL Three.js 3D scenes** and **6 Remotion-style spring motion modules** — or export your entire project as ready-to-render `ExplainerComposition.tsx` React code. |
 | **🔒 100% Client-Side & Zero-Backend Sharing** | Your media never leaves your machine. Share entire video projects via compressed `#project=gz:...` URLs — no database, no login, no vendor lock-in. |
 
 ---
@@ -60,7 +64,7 @@ Why pay **$180 to $1,800 per seat every year** for cloud tools that still can't 
 
 | Feature / Capability | 🏆 **Explainer Studio** | **InVideo AI** | **VEED.io** | **Jitter** | **Descript** |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Starting Paid Price** | **$0 Forever (MIT/OSS)** | $20/mo *(or $10/mo annual)* | $18–$25/mo *(or $12/mo annual)* | $19/mo *(or $15/mo annual)* | $24/mo *(or $16/mo annual)* |
+| **Starting Paid Price** | **$0 Forever (OSS)** | $20/mo *(or $10/mo annual)* | $18–$25/mo *(or $12/mo annual)* | $19/mo *(or $15/mo annual)* | $24/mo *(or $16/mo annual)* |
 | **4K Watermark-Free Tier** | **$0 / Unlimited** | $60/mo *(or $30/mo annual)* | $35–$45/mo *(or $22/mo annual)* | $19–$89/mo *(tiered)* | $35/mo *(or $24/mo annual)* |
 | **Free Plan Watermark** | **✅ Never** | ⚠️ Weekly limits / branded | ❌ 720p w/ watermark | ⚠️ Limited exports | ❌ 720p w/ watermark |
 | **Monthly Credit / Hour Caps** | **✅ Zero Caps (Unlimited)** | ❌ 400–5,000 credits *(no rollover)* | ❌ Credit-capped per seat | ⚠️ Tiered export limits | ❌ Dual-metered *(media hrs + AI credits)* |
@@ -82,13 +86,15 @@ Why pay **$180 to $1,800 per seat every year** for cloud tools that still can't 
 | **Jitter (Max / Ultra)** | $588 – $1,068 / yr | $420 – $708 / yr | $1,260 – $3,204 |
 | **InVideo AI (Plus / Max — 4K)** | $720 – $1,800 / yr | $360 – $1,800 / yr | $1,080 – $5,400 |
 
-#### 📌 Pricing Sources (Verified December 2026)
+<details>
+<summary>📌 View Verified Pricing Sources (December 2026)</summary>
 
 - **InVideo AI**: Starter $20/mo ($10/mo annual, 400 credits/mo), Plus $60/mo ($30/mo annual, 2,000 credits/mo, up to 4K), Max $135–$150/mo (renews $1,800/yr, 5,000 credits/mo). Sources: [invideo.io/pricing](https://invideo.io/pricing/), [MagicHour Pricing Guide](https://magichour.ai/blog/invideo-ai-pricing).
 - **VEED.io**: Free $0 (720p with watermark, 10-min limit), Creator $18–$25/mo ($12/mo annual, 1080p), Pro/Studio Pro $35–$45/mo ($22/mo annual, 4K). Sources: [Guidde 2026 Analysis](https://www.guidde.com/knowledge-hub/veed-io-pricing-plans-alternatives-2026), [MagicHour VEED Breakdown](https://magichour.ai/blog/veed-pricing).
 - **Jitter**: Free $0, Pro $19/mo ($15/mo annual), Max $49/mo ($35/mo annual), Ultra $89/mo ($59/mo annual). Source: [PricingSaaS Jitter](https://pricingsaas.com/companies/jitter).
 - **Descript**: Free $0 (60 media mins/mo, 720p with watermark), Hobbyist $24/mo ($16/mo annual, 1080p), Creator $35/mo ($24/mo annual, 4K, 30 media hrs + 800 AI credits), Business $65/mo ($50/mo annual). Sources: [descript.com/pricing](https://www.descript.com/pricing), [1of10 Descript Pricing](https://1of10.com/blog/descript-pricing/), [TierDrift](https://tierdrift.com/products/descript).
 
+</details>
 
 ---
 
@@ -106,21 +112,17 @@ Why pay **$180 to $1,800 per seat every year** for cloud tools that still can't 
 - Built-in **Safe-Zone Auto-Lift** keeps diagrams, labels, and captions cleanly inside the visible viewport — and the overlay is **automatically hidden during video export**.
 
 ### 🎯 3. Focus Mode & Anti-Distraction VFX Controls
-- **3 Instant Presets**:
-  - `🎯 Focus` — Crisp, steady, zero-distraction presentation for technical tutorials and architecture explainers.
-  - `🧘 Calm` — Subtle motion and soft ambient depth.
-  - `✨ Full VFX` — High-energy kinetic transitions for viral hooks.
+- **3 Instant Presets**: `🎯 Focus` (crisp, zero-distraction tutorials), `🧘 Calm` (subtle motion and soft ambient depth), and `✨ Full VFX` (high-energy kinetic transitions).
 - **Granular Toggles**: `🚫 No Shaky`, `🚫 No Boom Circles`, `🚫 No Blur / Haze`, `🚫 No Distractions`, and `📐 Auto-Steady Diagrams`.
 
 ### 🧊 4. Real-Time Three.js 3D Graphics (6 WebGL Scenes)
-Embed live, hardware-accelerated 3D scenes right into your video timeline:
 - Interactive 3D Data Visualizations & Animated 3D Bar Charts
 - 3D Network Topologies, Globes, & Orbiting Nodes
 - 3D Geometric & Particle Backdrops synced to scene pacing
 
 ### ⚡ 5. Remotion-Style Spring Motion + React `.tsx` Export
 - **6 Remotion-Style Spring Modules**: Smooth spring physics, kinetic typography, code windows, callout cards, stat counters, and lower-thirds.
-- **1-Click `ExplainerComposition.tsx` Export**: Want to render programmatically in CI/CD or customize in React? Export your entire timeline as clean Remotion TSX code.
+- **1-Click `ExplainerComposition.tsx` Export**: Export your entire timeline as clean Remotion React/TSX code for programmatic rendering or custom engineering pipelines.
 
 ### 🔗 6. Zero-Backend Compressed URLs & Drag-and-Drop JSON v3
 - Every project serializes to **Explainer Studio JSON v3** and compresses into a self-contained `#project=gz:...` URL hash.
@@ -132,10 +134,10 @@ Embed live, hardware-accelerated 3D scenes right into your video timeline:
 
 ```mermaid
 flowchart LR
-    A["💬 Your Prompt — (Gemini / Claude / Cursor)"] --> B["🔌 Remote MCP Server — (Cloudflare Worker v3.0)"]
-    B --> C["📋 Storyboard & Guard — (4-Scene Plan + Topic Check)"]
-    C --> D["📦 Project JSON v3 — (Compressed #project=gz URL)"]
-    D --> E["🎬 Explainer Studio — (GitHub Pages — 100% Client-Side)"]
+    A["💬 Your Prompt — Gemini / Claude / Cursor"] --> B["🔌 Remote MCP Server — Cloudflare Worker v3.0"]
+    B --> C["📋 Storyboard & Guard — 4-Scene Plan + Topic Check"]
+    C --> D["📦 Project JSON v3 — Compressed #project=gz URL"]
+    D --> E["🎬 Explainer Studio — GitHub Pages Client-Side"]
     E --> F["🎥 4K 60fps MP4 / WebM — or Remotion .tsx Code"]
 ```
 
@@ -323,7 +325,7 @@ Choose whichever workflow fits your setup — **Gemini Web MCP**, **Gemini Gems 
 
 Connect Gemini directly to the live, zero-install **Remote Streamable HTTP MCP Server** hosted on Cloudflare Workers:
 
-1. Open **[gemini.google.com](https://www.google.com/search?q=https%3A%2F%2Fgemini.google.com)** and go to **Settings → Connected Apps / Developer Mode → Connect to an MCP Server**.
+1. Open **[gemini.google.com](https://gemini.google.com)** and go to **Settings → Connected Apps / Developer Mode → Connect to an MCP Server**.
 2. Paste this exact **MCP Server URL**:
    ```text
    https://explainer-studio.rizwansoaib.workers.dev/mcp
@@ -343,9 +345,9 @@ Connect Gemini directly to the live, zero-install **Remote Streamable HTTP MCP S
 
 Prefer using a custom **Gemini Gem** or **Agent Skill** without configuring an MCP server?
 
-1. Open **[gemini.google.com/gems](https://www.google.com/search?q=https%3A%2F%2Fgemini.google.com%2Fgems)** → click **New Gem**.
+1. Open **[gemini.google.com/gems](https://gemini.google.com/gems)** → click **New Gem**.
 2. Name it **Explainer Studio Director**.
-3. Copy the full instructions from [SKILL.md](https://www.google.com/search?q=.%2FSKILL.md) (or [AGENT\_GUIDE.md](https://www.google.com/search?q=.%2FAGENT_GUIDE.md)) in this repo and paste them into the Gem's **Instructions** box.
+3. Copy the full instructions from [`SKILL.md`](./SKILL.md) (or [`AGENT_GUIDE.md`](./AGENT_GUIDE.md)) in this repo and paste them into the Gem's **Instructions** box.
 4. Save the Gem. Now ask it for any explainer video — it outputs valid **Explainer Studio JSON v3** that you can drag-and-drop straight onto [`https://rizwansoaib.github.io/explainer-studio/`](https://rizwansoaib.github.io/explainer-studio/)!
 
 ---
@@ -410,7 +412,7 @@ Want your own private studio URL and your own MCP server on free tiers?
 4. Your studio is live at `https://<your-username>.github.io/explainer-studio/`.
 
 ### 2. Deploy Your Own Remote MCP Server on Cloudflare Workers ($0/mo Free Tier)
-1. Go to **[dash.cloudflare.com](https://www.google.com/search?q=https%3A%2F%2Fdash.cloudflare.com)** → **Workers & Pages → Create Worker**.
+1. Go to **[dash.cloudflare.com](https://dash.cloudflare.com)** → **Workers & Pages → Create Worker**.
 2. Paste `worker.js` from this repository and update the `STUDIO_URL` constant to your GitHub Pages URL.
 3. Click **Deploy** — your personal MCP endpoint is live at `https://<your-worker>.workers.dev/mcp`!
 
@@ -418,7 +420,7 @@ Want your own private studio URL and your own MCP server on free tiers?
 
 ## 🤝 Contributing & Support
 
-If **Explainer Studio** saved you hundreds of dollars in video subscriptions or leveled up your Shorts, tutorials, or technical demos:
+If **Explainer Studio** saved you hundreds of dollars in video subscriptions or leveled up your Reels, Shorts, tutorials, or technical demos:
 
 1. ⭐ **Star this repository** — it helps other developers, creators, and educators discover a truly free, open-source alternative.
 2. 🍴 **Fork & PR** — add new Three.js 3D scenes, Remotion modules, diagram themes, or export presets.
@@ -432,13 +434,17 @@ Built with ❤️ in **India** 🇮🇳 by **Rizwan Soaib** (`@rizwansoaib`) to 
 
 | Resource | Link |
 | :--- | :--- |
-| **Developer GitHub** | [github.com/rizwansoaib](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Frizwansoaib) |
+| **Developer GitHub** | [github.com/rizwansoaib](https://github.com/rizwansoaib) |
 | **Project Repository** | [github.com/rizwansoaib/explainer-studio](https://github.com/rizwansoaib/explainer-studio) |
 | **Live Studio App** | [rizwansoaib.github.io/explainer-studio](https://rizwansoaib.github.io/explainer-studio/) |
 | **Remote MCP Server** | [explainer-studio.rizwansoaib.workers.dev](https://explainer-studio.rizwansoaib.workers.dev/) |
 
-**Made with ❤️ in India 🇮🇳 by [Rizwan Soaib](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Frizwansoaib) — Zero Paywalls, Infinite Explainers.**
+<div align="center">
 
-[Made with Love in India](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Frizwansoaib)
-[Developer @rizwansoaib](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Frizwansoaib)
-[](https://github.com/rizwansoaib/explainer-studio)
+**Made with ❤️ in India 🇮🇳 by [Rizwan Soaib](https://github.com/rizwansoaib) — Zero Paywalls, Infinite Explainers.**
+
+[![Made with Love in India](https://img.shields.io/badge/Made_with_❤️_in-India_🇮🇳-ff9933?style=for-the-badge)](https://github.com/rizwansoaib)
+[![Developer](https://img.shields.io/badge/Developer-@rizwansoaib-181717?style=for-the-badge&logo=github)](https://github.com/rizwansoaib)
+[![Star on GitHub](https://img.shields.io/badge/⭐_Star_Explainer_Studio-GitHub-6366f1?style=for-the-badge&logo=github)](https://github.com/rizwansoaib/explainer-studio)
+
+</div>
