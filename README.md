@@ -1,59 +1,37 @@
-&lt;div align=&quot;center&quot;&gt;
+# 🎬 Explainer Studio
 
-&lt;h1&gt;🎬 Explainer Studio&lt;/h1&gt;
+### Turn Any AI Prompt into a Broadcast-Grade Animated Explainer Video — 100% Free, Zero Backend, Zero Watermarks.
 
-&lt;p&gt;&lt;strong&gt;Turn Any AI Prompt into a Broadcast-Grade Animated Explainer Video — 100% Free, Zero Backend, Zero Watermarks.&lt;/strong&gt;&lt;/p&gt;
+[](https://rizwansoaib.github.io/explainer-studio/)
+[](https://explainer-studio.rizwansoaib.workers.dev/)
+[](#%EF%B8%8F-explainer-studio-vs-paid-ai-video-platforms)
+[](#-studio-grade-features)
+[](#-studio-grade-features)
+[](https://github.com/rizwansoaib/explainer-studio/stargazers)
 
-&lt;p&gt;
-  &lt;a href=&quot;https://rizwansoaib.github.io/explainer-studio/&quot;&gt;&lt;img src=&quot;https://img.shields.io/badge/Launch_Live_Studio-GitHub_Pages-2563EB?style=for-the-badge&amp;logo=githubpages&amp;logoColor=white&quot; alt=&quot;Launch Live Studio&quot; /&gt;&lt;/a&gt;
-  &lt;a href=&quot;https://explainer-studio.rizwansoaib.workers.dev/&quot;&gt;&lt;img src=&quot;https://img.shields.io/badge/Live_MCP_Server-Cloudflare_Workers-F38020?style=for-the-badge&amp;logo=cloudflareworkers&amp;logoColor=white&quot; alt=&quot;Live MCP Server&quot; /&gt;&lt;/a&gt;
-  &lt;a href=&quot;#paid-comparison&quot;&gt;&lt;img src=&quot;https://img.shields.io/badge/Price-$0_Forever-10B981?style=for-the-badge&quot; alt=&quot;Price $0 Forever&quot; /&gt;&lt;/a&gt;
-  &lt;a href=&quot;#studio-grade-features&quot;&gt;&lt;img src=&quot;https://img.shields.io/badge/Export-4K_60FPS_No_Watermark-8B5CF6?style=for-the-badge&quot; alt=&quot;4K 60FPS No Watermark&quot; /&gt;&lt;/a&gt;
-  &lt;a href=&quot;#studio-grade-features&quot;&gt;&lt;img src=&quot;https://img.shields.io/badge/Engines-Three.js_3D_%2B_Remotion_TSX-EC4899?style=for-the-badge&quot; alt=&quot;Three.js 3D + Remotion TSX&quot; /&gt;&lt;/a&gt;
-  &lt;a href=&quot;https://github.com/rizwansoaib/explainer-studio/stargazers&quot;&gt;&lt;img src=&quot;https://img.shields.io/github/stars/rizwansoaib/explainer-studio?style=for-the-badge&amp;color=F59E0B&quot; alt=&quot;GitHub Stars&quot; /&gt;&lt;/a&gt;
-&lt;/p&gt;
+> **Prompt Gemini, Claude, or Cursor → Get a 1-Click Compressed Studio Link → Export Unlimited 4K 60fps MP4/WebM or React/Remotion Code.**
 
-&lt;p&gt;&lt;em&gt;Prompt Gemini, Claude, or Cursor &amp;rarr; Get a 1-Click Compressed Studio Link &amp;rarr; Export Unlimited 4K 60fps MP4/WebM or React/Remotion Code.&lt;/em&gt;&lt;/p&gt;
-
-&lt;p&gt;
-  &lt;a href=&quot;https://rizwansoaib.github.io/explainer-studio/&quot;&gt;&lt;strong&gt;🚀 Open Live Studio&lt;/strong&gt;&lt;/a&gt;
-  &amp;nbsp;&amp;bull;&amp;nbsp;
-  &lt;a href=&quot;#gemini-web-mcp&quot;&gt;&lt;strong&gt;⚡ Gemini MCP&lt;/strong&gt;&lt;/a&gt;
-  &amp;nbsp;&amp;bull;&amp;nbsp;
-  &lt;a href=&quot;#gemini-gems&quot;&gt;&lt;strong&gt;💎 Gems / Skills&lt;/strong&gt;&lt;/a&gt;
-  &amp;nbsp;&amp;bull;&amp;nbsp;
-  &lt;a href=&quot;#tech-prompts&quot;&gt;&lt;strong&gt;🔥 10 Tech Prompts&lt;/strong&gt;&lt;/a&gt;
-  &amp;nbsp;&amp;bull;&amp;nbsp;
-  &lt;a href=&quot;#reels-prompts&quot;&gt;&lt;strong&gt;🎬 Reels &amp;amp; Shorts&lt;/strong&gt;&lt;/a&gt;
-  &amp;nbsp;&amp;bull;&amp;nbsp;
-  &lt;a href=&quot;#paid-comparison&quot;&gt;&lt;strong&gt;⚔️ Paid Comparison&lt;/strong&gt;&lt;/a&gt;
-  &amp;nbsp;&amp;bull;&amp;nbsp;
-  &lt;a href=&quot;#self-host&quot;&gt;&lt;strong&gt;☁️ Self-Host&lt;/strong&gt;&lt;/a&gt;
-&lt;/p&gt;
-
-&lt;/div&gt;
+**Quick Links:** [🚀 Open Live Studio](https://rizwansoaib.github.io/explainer-studio/) · [⚡ Gemini MCP](#-1-gemini-web-developer--mcp-mode-recommended) · [💎 Gems / Skills](#-2-gemini-gems--skills-mode-no-mcp-needed) · [🔥 10 Tech Prompts](#-10-copy-paste-prompt-examples) · [🎬 Reels & Shorts](#-5-instagram-reels-prompts-for-influencers--creators) · [⚔️ Paid Comparison](#%EF%B8%8F-explainer-studio-vs-paid-ai-video-platforms) · [☁️ Self-Host](#%EF%B8%8F-self-host-for-free-in-2-minutes)
 ---
 
 ## 📖 Table of Contents
 
-- [🏆 Why Explainer Studio Is a Masterpiece](#why-masterpiece)
-- [⚔️ Explainer Studio vs. Paid AI Video Platforms](#paid-comparison)
-- [✨ Studio-Grade Features](#studio-grade-features)
-- [🧠 How the Zero-Backend Architecture Works](#architecture)
-- [🔥 10 Copy-Paste Prompt Examples (Tech & General)](#tech-prompts)
-- [🎬 5 Instagram Reels Prompts for Influencers & Creators](#reels-prompts)
-- [📱 5 YouTube Shorts Prompts for Creators Across Domains](#shorts-prompts)
-- [🔌 Complete AI & MCP Integration Guide](#integration-guide)
-  - [1. Gemini Web Developer / MCP Mode (Recommended)](#gemini-web-mcp)
-  - [2. Gemini Gems / Skills Mode (Zero MCP Setup)](#gemini-gems)
-  - [3. Gemini CLI, Cursor & Claude Desktop](#cli-cursor-claude)
-- [🛠️ Remote MCP Tool Reference (v3.0)](#mcp-tools)
-- [☁️ Self-Host for Free in 2 Minutes](#self-host)
-- [🤝 Contributing & Support](#contributing)
-- [👨‍💻 Developer & Connect](#developer)
+- [🏆 Why Explainer Studio Is a Masterpiece](#-why-explainer-studio-is-a-masterpiece)
+- [⚔️ Explainer Studio vs. Paid AI Video Platforms](#%EF%B8%8F-explainer-studio-vs-paid-ai-video-platforms)
+- [✨ Studio-Grade Features](#-studio-grade-features)
+- [🧠 How the Zero-Backend Architecture Works](#-how-the-zero-backend-architecture-works)
+- [🔥 10 Copy-Paste Prompt Examples (Tech & General)](#-10-copy-paste-prompt-examples)
+- [🎬 5 Instagram Reels Prompts for Influencers & Creators](#-5-instagram-reels-prompts-for-influencers--creators)
+- [📱 5 YouTube Shorts Prompts for Creators Across Domains](#-5-youtube-shorts-prompts-for-creators-across-domains)
+- [🔌 Complete AI & MCP Integration Guide](#-complete-ai--mcp-integration-guide)
+  - [1. Gemini Web Developer / MCP Mode (Recommended)](#-1-gemini-web-developer--mcp-mode-recommended)
+  - [2. Gemini Gems / Skills Mode (No MCP Needed)](#-2-gemini-gems--skills-mode-no-mcp-needed)
+  - [3. Gemini CLI, Cursor & Claude Desktop](#-3-gemini-cli-cursor--claude-desktop)
+- [🛠️ Remote MCP Tool Reference (v3.0)](#%EF%B8%8F-remote-mcp-tool-reference-v30)
+- [☁️ Self-Host for Free in 2 Minutes](#%EF%B8%8F-self-host-for-free-in-2-minutes)
+- [🤝 Contributing & Support](#-contributing--support)
+- [👨‍💻 Developer & Connect](#-developer--connect)
 ---
-
-&lt;a id=&quot;why-masterpiece&quot;&gt;&lt;/a&gt;
 
 ## 🏆 Why Explainer Studio Is a Masterpiece
 
@@ -73,8 +51,6 @@ Most AI video generators trap you behind **$240–$1,800/year subscriptions**, b
 | **🔒 100% Client-Side & Zero-Backend Sharing** | Your media never leaves your machine. Share entire video projects via compressed `#project=gz:...` URLs — no database, no login, no vendor lock-in. |
 
 ---
-
-&lt;a id=&quot;paid-comparison&quot;&gt;&lt;/a&gt;
 
 ## ⚔️ Explainer Studio vs. Paid AI Video Platforms
 
@@ -106,19 +82,15 @@ Why pay **$180 to $1,800 per seat every year** for cloud tools that still can't 
 | **Jitter (Max / Ultra)** | $588 – $1,068 / yr | $420 – $708 / yr | $1,260 – $3,204 |
 | **InVideo AI (Plus / Max — 4K)** | $720 – $1,800 / yr | $360 – $1,800 / yr | $1,080 – $5,400 |
 
-&lt;details&gt;
-&lt;summary&gt;📌 Pricing Sources (Verified December 2026)&lt;/summary&gt;
+#### 📌 Pricing Sources (Verified December 2026)
 
 - **InVideo AI**: Starter $20/mo ($10/mo annual, 400 credits/mo), Plus $60/mo ($30/mo annual, 2,000 credits/mo, up to 4K), Max $135–$150/mo (renews $1,800/yr, 5,000 credits/mo). Sources: [invideo.io/pricing](https://invideo.io/pricing/), [MagicHour Pricing Guide](https://magichour.ai/blog/invideo-ai-pricing).
 - **VEED.io**: Free $0 (720p with watermark, 10-min limit), Creator $18–$25/mo ($12/mo annual, 1080p), Pro/Studio Pro $35–$45/mo ($22/mo annual, 4K). Sources: [Guidde 2026 Analysis](https://www.guidde.com/knowledge-hub/veed-io-pricing-plans-alternatives-2026), [MagicHour VEED Breakdown](https://magichour.ai/blog/veed-pricing).
 - **Jitter**: Free $0, Pro $19/mo ($15/mo annual), Max $49/mo ($35/mo annual), Ultra $89/mo ($59/mo annual). Source: [PricingSaaS Jitter](https://pricingsaas.com/companies/jitter).
 - **Descript**: Free $0 (60 media mins/mo, 720p with watermark), Hobbyist $24/mo ($16/mo annual, 1080p), Creator $35/mo ($24/mo annual, 4K, 30 media hrs + 800 AI credits), Business $65/mo ($50/mo annual). Sources: [descript.com/pricing](https://www.descript.com/pricing), [1of10 Descript Pricing](https://1of10.com/blog/descript-pricing/), [TierDrift](https://tierdrift.com/products/descript).
 
-&lt;/details&gt;
 
 ---
-
-&lt;a id=&quot;studio-grade-features&quot;&gt;&lt;/a&gt;
 
 ## ✨ Studio-Grade Features
 
@@ -156,25 +128,21 @@ Embed live, hardware-accelerated 3D scenes right into your video timeline:
 
 ---
 
-&lt;a id=&quot;architecture&quot;&gt;&lt;/a&gt;
-
 ## 🧠 How the Zero-Backend Architecture Works
 
 ```mermaid
 flowchart LR
-    A["💬 Your Prompt<br/>(Gemini / Claude / Cursor)"] --> B["🔌 Remote MCP Server<br/>(Cloudflare Worker v3.0)"]
-    B --> C["📋 Storyboard & Guard<br/>(4-Scene Plan + Topic Check)"]
-    C --> D["📦 Project JSON v3<br/>(Compressed #project=gz URL)"]
-    D --> E["🎬 Explainer Studio<br/>(GitHub Pages — 100% Client-Side)"]
-    E --> F["🎥 4K 60fps MP4 / WebM<br/>or Remotion .tsx Code"]
+    A["💬 Your Prompt — (Gemini / Claude / Cursor)"] --> B["🔌 Remote MCP Server — (Cloudflare Worker v3.0)"]
+    B --> C["📋 Storyboard & Guard — (4-Scene Plan + Topic Check)"]
+    C --> D["📦 Project JSON v3 — (Compressed #project=gz URL)"]
+    D --> E["🎬 Explainer Studio — (GitHub Pages — 100% Client-Side)"]
+    E --> F["🎥 4K 60fps MP4 / WebM — or Remotion .tsx Code"]
 ```
 
 - **Zero Media Uploads**: Videos render 100% inside your browser using Canvas, WebGL (Three.js), and MediaRecorder/WebCodecs.
 - **Zero Topic Hallucinations**: The v3.0 MCP validator actively blocks mismatched built-in templates (for example, preventing a `macAddress` diagram from appearing in a DNS or Kubernetes explainer).
 
 ---
-
-&lt;a id=&quot;tech-prompts&quot;&gt;&lt;/a&gt;
 
 ## 🔥 10 Copy-Paste Prompt Examples
 
@@ -256,8 +224,6 @@ Optimize the project so I can click Export -> ExplainerComposition.tsx and rende
 
 ---
 
-&lt;a id=&quot;reels-prompts&quot;&gt;&lt;/a&gt;
-
 ## 🎬 5 Instagram Reels Prompts for Influencers & Creators
 
 Designed for **9:16 vertical Reels** with **Safe-Zone Auto-Lift** so Instagram's right-side icons (Like, Comment, Share, Save) and bottom caption/audio bar **never block your message**.
@@ -305,8 +271,6 @@ Keep text concise and centered inside the 9:16 safe zone.
 
 ---
 
-&lt;a id=&quot;shorts-prompts&quot;&gt;&lt;/a&gt;
-
 ## 📱 5 YouTube Shorts Prompts for Creators Across Domains
 
 Built for high-retention **YouTube Shorts** with crisp visual hooks, **step-by-step spotlighting**, and **clear typography** that drives replays, saves, and subscribes.
@@ -351,13 +315,9 @@ Keep labels bold, readable, and lifted clear of the Shorts title and right-side 
 
 ---
 
-&lt;a id=&quot;integration-guide&quot;&gt;&lt;/a&gt;
-
 ## 🔌 Complete AI & MCP Integration Guide
 
 Choose whichever workflow fits your setup — **Gemini Web MCP**, **Gemini Gems / Skills**, or **CLI / IDE Agents**.
-
-&lt;a id=&quot;gemini-web-mcp&quot;&gt;&lt;/a&gt;
 
 ### 🚀 1. Gemini Web Developer / MCP Mode (Recommended)
 
@@ -379,8 +339,6 @@ Connect Gemini directly to the live, zero-install **Remote Streamable HTTP MCP S
 
 ---
 
-&lt;a id=&quot;gemini-gems&quot;&gt;&lt;/a&gt;
-
 ### 💎 2. Gemini Gems / Skills Mode (No MCP Needed)
 
 Prefer using a custom **Gemini Gem** or **Agent Skill** without configuring an MCP server?
@@ -388,11 +346,9 @@ Prefer using a custom **Gemini Gem** or **Agent Skill** without configuring an M
 1. Open **[gemini.google.com/gems](https://www.google.com/search?q=https%3A%2F%2Fgemini.google.com%2Fgems)** → click **New Gem**.
 2. Name it **Explainer Studio Director**.
 3. Copy the full instructions from [SKILL.md](https://www.google.com/search?q=.%2FSKILL.md) (or [AGENT\_GUIDE.md](https://www.google.com/search?q=.%2FAGENT_GUIDE.md)) in this repo and paste them into the Gem's **Instructions** box.
-4. Save the Gem. Now ask it for any explainer video — it outputs valid **Explainer Studio JSON v3** that you can drag-and-drop straight onto [https://rizwansoaib.github.io/explainer-studio/](https://www.google.com/search?q=https%3A%2F%2Frizwansoaib.github.io%2Fexplainer-studio%2F)!
+4. Save the Gem. Now ask it for any explainer video — it outputs valid **Explainer Studio JSON v3** that you can drag-and-drop straight onto [`https://rizwansoaib.github.io/explainer-studio/`](https://rizwansoaib.github.io/explainer-studio/)!
 
 ---
-
-&lt;a id=&quot;cli-cursor-claude&quot;&gt;&lt;/a&gt;
 
 ### 💻 3. Gemini CLI, Cursor & Claude Desktop
 
@@ -429,8 +385,6 @@ Then add to your MCP client config:
 
 ---
 
-&lt;a id=&quot;mcp-tools&quot;&gt;&lt;/a&gt;
-
 ## 🛠️ Remote MCP Tool Reference (v3.0)
 
 The Cloudflare Worker MCP server exposes **5 specialized tools** designed to guarantee high-craft, zero-bug videos on **any** topic:
@@ -444,8 +398,6 @@ The Cloudflare Worker MCP server exposes **5 specialized tools** designed to gua
 | **`encode_project_to_url`** | Instant Delivery | Gzip-compresses the validated JSON into a 1-click `https://rizwansoaib.github.io/explainer-studio/#project=gz:...` link. |
 
 ---
-
-&lt;a id=&quot;self-host&quot;&gt;&lt;/a&gt;
 
 ## ☁️ Self-Host for Free in 2 Minutes
 
@@ -464,8 +416,6 @@ Want your own private studio URL and your own MCP server on free tiers?
 
 ---
 
-&lt;a id=&quot;contributing&quot;&gt;&lt;/a&gt;
-
 ## 🤝 Contributing & Support
 
 If **Explainer Studio** saved you hundreds of dollars in video subscriptions or leveled up your Shorts, tutorials, or technical demos:
@@ -476,8 +426,6 @@ If **Explainer Studio** saved you hundreds of dollars in video subscriptions or 
 
 ---
 
-&lt;a id=&quot;developer&quot;&gt;&lt;/a&gt;
-
 ## 👨‍💻 Developer & Connect
 
 Built with ❤️ in **India** 🇮🇳 by **Rizwan Soaib** (`@rizwansoaib`) to make broadcast-grade explainer videos and AI-powered motion graphics free, private, and accessible to every creator, developer, and educator worldwide.
@@ -486,19 +434,11 @@ Built with ❤️ in **India** 🇮🇳 by **Rizwan Soaib** (`@rizwansoaib`) to 
 | :--- | :--- |
 | **Developer GitHub** | [github.com/rizwansoaib](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Frizwansoaib) |
 | **Project Repository** | [github.com/rizwansoaib/explainer-studio](https://github.com/rizwansoaib/explainer-studio) |
-| **Live Studio App** | [rizwansoaib.github.io/explainer-studio](https://www.google.com/search?q=https%3A%2F%2Frizwansoaib.github.io%2Fexplainer-studio%2F) |
+| **Live Studio App** | [rizwansoaib.github.io/explainer-studio](https://rizwansoaib.github.io/explainer-studio/) |
 | **Remote MCP Server** | [explainer-studio.rizwansoaib.workers.dev](https://explainer-studio.rizwansoaib.workers.dev/) |
 
-&lt;br /&gt;
+**Made with ❤️ in India 🇮🇳 by [Rizwan Soaib](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Frizwansoaib) — Zero Paywalls, Infinite Explainers.**
 
-&lt;div align=&quot;center&quot;&gt;
-
-&lt;p&gt;&lt;strong&gt;Made with ❤️ in India 🇮🇳 by &lt;a href=&quot;https://github.com/rizwansoaib&quot;&gt;Rizwan Soaib&lt;/a&gt; — Zero Paywalls, Infinite Explainers.&lt;/strong&gt;&lt;/p&gt;
-
-&lt;p&gt;
-  &lt;a href=&quot;https://github.com/rizwansoaib&quot;&gt;&lt;img src=&quot;https://img.shields.io/badge/Made_with_Love_in-India-FF9933?style=for-the-badge&quot; alt=&quot;Made with Love in India&quot; /&gt;&lt;/a&gt;
-  &lt;a href=&quot;https://github.com/rizwansoaib&quot;&gt;&lt;img src=&quot;https://img.shields.io/badge/Developer-@rizwansoaib-181717?style=for-the-badge&amp;logo=github&amp;logoColor=white&quot; alt=&quot;Developer @rizwansoaib&quot; /&gt;&lt;/a&gt;
-  &lt;a href=&quot;https://github.com/rizwansoaib/explainer-studio&quot;&gt;&lt;img src=&quot;https://img.shields.io/badge/Star_Explainer_Studio-GitHub-2563EB?style=for-the-badge&amp;logo=github&amp;logoColor=white&quot; alt=&quot;Star Explainer Studio on GitHub&quot; /&gt;&lt;/a&gt;
-&lt;/p&gt;
-
-&lt;/div&gt;
+[Made with Love in India](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Frizwansoaib)
+[Developer @rizwansoaib](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Frizwansoaib)
+[](https://github.com/rizwansoaib/explainer-studio)
