@@ -124,7 +124,17 @@ Why pay **$180 to $1,800 per seat every year** for cloud tools that still can't 
 - **6 Remotion-Style Spring Modules**: Smooth spring physics, kinetic typography, code windows, callout cards, stat counters, and lower-thirds.
 - **1-Click `ExplainerComposition.tsx` Export**: Export your entire timeline as clean Remotion React/TSX code for programmatic rendering or custom engineering pipelines.
 
-### 🔗 6. Zero-Backend Compressed URLs & Drag-and-Drop JSON v3
+### 🎙️ 6. Built-In AI Voiceover & Word Read-Aloud (India / USA / UK / AU / Hindi)
+- **1-Click Enable / Disable (`🗣️ Voice On/Off`)**: Toggle voice narration on or off anytime right from the preview toolbar or `💎 Studio Pro` panel.
+- **Multi-Region Accents & Male/Female Personas**: Choose **India (`en-IN` & `hi-IN`)**, **USA (`en-US`)**, **UK (`en-GB`)**, **Australia (`en-AU`)**, or **Canada (`en-CA`)** with **Male** or **Female** voice matching.
+- **5 Studio Voice Tones + Read Modes**: Switch between **Studio Narrator**, **Energetic Creator / Shorts**, **Deep Documentary**, **Warm Teacher**, and **Broadcast News Anchor** — in either **Sentence Sync** or **Word-by-Word Read** mode, with live rate/pitch sliders and a **`▶ Test Voice`** button.
+
+### 🌌 7. Studio-Grade Animated Backgrounds, Data Packets & Broadcast HUD
+- **6 Animated Studio Backgrounds**: **Liquid Aurora Mesh**, **3D Perspective Horizon Grid**, **Broadcast Studio Key-Light + Micro-Grid**, **Neural Constellation**, **OLED Ultra-Clean Obsidian**, and **Editorial Ivory Daylight**.
+- **Animated Diagram Data Packets**: Luminous glowing signal orbs travel continuously along every `fromId → toId` connector arrow so data flows feel alive.
+- **Broadcast Cinema HUD**: Sleek top timeline **Progress Bar**, auto-safe-zoned **Chapter Pill (`01 / 04 · SCENE NAME`)**, and subtle studio vignette polish baked directly into 4K exports.
+
+### 🔗 8. Zero-Backend Compressed URLs & Drag-and-Drop JSON v3
 - Every project serializes to **Explainer Studio JSON v3** and compresses into a self-contained `#project=gz:...` URL hash.
 - Open any generated link from Gemini/Claude and the full video loads instantly — or drag-and-drop any `.json` project file straight onto the studio canvas.
 
@@ -387,9 +397,9 @@ Then add to your MCP client config:
 
 ---
 
-## 🛠️ Remote MCP Tool Reference (v3.0)
+## 🛠️ Remote MCP Tool Reference (v3.5)
 
-The Cloudflare Worker MCP server exposes **5 specialized tools** designed to guarantee high-craft, zero-bug videos on **any** topic:
+The Cloudflare Worker MCP server exposes **7 specialized tools** designed to guarantee billion-dollar studio-grade videos on **any** topic:
 
 | Tool Name | Purpose | Key Capabilities |
 | :--- | :--- | :--- |
@@ -398,6 +408,8 @@ The Cloudflare Worker MCP server exposes **5 specialized tools** designed to gua
 | **`build_explainer_video`** | Universal Generator | Compiles any topic into a rich `explainer-studio-v3` project with 8 auto-layouts, `revealStepByStep`, `fromId → toId` glowing arrows, and `imageUrl` node support. |
 | **`validate_explainer_project`** | Quality Guard | Catches topic-template mismatches (e.g., blocking `macAddress` on non-networking topics), word-density overflows, empty diagrams, and safe-zone violations. |
 | **`encode_project_to_url`** | Instant Delivery | Gzip-compresses the validated JSON into a 1-click `https://rizwansoaib.github.io/explainer-studio/#project=gz:...` link. |
+| **`generate_voiceover_script`** | Voiceover Pacing | Generates timing-calibrated narration scripts with accent (`en-IN`, `en-US`, `en-GB`, `en-AU`, `hi-IN`), gender (`male`/`female`), and tone presets. |
+| **`upgrade_project_to_studio_grade`** | 1-Click Cinema Polish | Elevates any project JSON with animated `aurora`/`cybergrid` backgrounds, glowing diagram data packets, chapter pills, progress bar, Focus Mode, and AI voiceover. |
 
 ---
 

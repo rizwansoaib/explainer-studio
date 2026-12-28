@@ -32,6 +32,23 @@ const TEMPLATE_KEYWORDS = {
 };
 
 const CAPABILITIES = {
+  // STUDIO_PRO_WORKER_V35
+  studioProFeatures: {
+    animatedBackgrounds: ['aurora', 'cybergrid', 'studioLight', 'constellation', 'minimalDark', 'paperLight', 'default'],
+    aiVoiceover: {
+      enableDisable: true,
+      accents: ['en-IN', 'en-US', 'en-GB', 'en-AU', 'en-CA', 'hi-IN', 'auto'],
+      genders: ['female', 'male', 'auto'],
+      tones: ['narrator', 'energetic', 'documentary', 'teacher', 'news'],
+      modes: ['sentence', 'word']
+    },
+    broadcastPolish: {
+      diagramPackets: 'Animated luminous data packets traveling along every fromId -> toId connector',
+      progressBar: 'Sleek top cinema timeline progress bar',
+      chapterPill: 'Auto-safe-zoned broadcast chapter pill (01 / 04 · SCENE NAME)',
+      cinemaPolish: 'Subtle broadcast key-light & depth vignette'
+    }
+  },
   engine: 'explainer-studio-v3',
   studioUrl: STUDIO_URL,
   defaultDiagramRule: 'ALWAYS default to diagramBoard (custom nodes + animated flow arrows) for ANY general topic (DNS, TLS, Kubernetes, Docker, Git, React, Biology, History, Finance, Physics, Cooking, etc.). ONLY use diagramTemplate when the topic EXACTLY matches that template (e.g., use "macAddress" ONLY when the user explicitly asks about MAC addresses!).',
@@ -461,7 +478,27 @@ const TOOLS = [
               }
             },
             required: ['script']
-          }
+          },
+          bgStyle: {
+            type: 'string',
+            enum: ['aurora', 'cybergrid', 'studioLight', 'constellation', 'minimalDark', 'paperLight', 'default'],
+            description: 'Studio-grade animated background theme (default: aurora).'
+          },
+          voiceover: {
+            type: 'object',
+            description: 'Optional built-in AI voiceover read-aloud configuration.',
+            properties: {
+              enabled: { type: 'boolean', default: false },
+              accent: { type: 'string', enum: ['en-IN', 'en-US', 'en-GB', 'en-AU', 'en-CA', 'hi-IN', 'auto'], default: 'en-IN' },
+              gender: { type: 'string', enum: ['female', 'male', 'auto'], default: 'female' },
+              tone: { type: 'string', enum: ['narrator', 'energetic', 'documentary', 'teacher', 'news'], default: 'narrator' },
+              mode: { type: 'string', enum: ['sentence', 'word'], default: 'sentence' }
+            }
+          },
+          diagramPackets: { type: 'boolean', default: true, description: 'Animate glowing data packets along diagram arrows.' },
+          progressBar: { type: 'boolean', default: true, description: 'Show sleek top cinema progress bar.' },
+          chapterPill: { type: 'boolean', default: true, description: 'Show broadcast chapter pill (respects 9:16 safe zones).' },
+          cinemaPolish: { type: 'boolean', default: true, description: 'Subtle studio vignette and lighting depth.' }
         }
       },
       required: ['title', 'scenes']
@@ -483,6 +520,45 @@ const TOOLS = [
       type: 'object',
       properties: {
         project: { type: 'object' },
+        autoplay: { type: 'boolean', default: false }
+      },
+      required: ['project']
+    }
+  },
+  {
+    name: 'generate_voiceover_script',
+    description: 'Generate timing-calibrated, studio-grade voiceover narration scripts for any topic with accent (India/USA/UK/AU/Hindi), gender (male/female), and tone presets.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        topic: { type: 'string', description: 'Main topic to narrate' },
+        aspect: { type: 'string', enum: ['16:9', '9:16', '1:1'], default: '9:16' },
+        accent: { type: 'string', enum: ['en-IN', 'en-US', 'en-GB', 'en-AU', 'en-CA', 'hi-IN'], default: 'en-IN' },
+        gender: { type: 'string', enum: ['female', 'male', 'auto'], default: 'female' },
+        tone: { type: 'string', enum: ['narrator', 'energetic', 'documentary', 'teacher', 'news'], default: 'narrator' },
+        sceneCount: { type: 'number', default: 4 }
+      },
+      required: ['topic']
+    }
+  },
+  {
+    name: 'upgrade_project_to_studio_grade',
+    description: 'Upgrade any existing explainer-studio-v3 project JSON to billion-dollar studio grade (animated aurora/cybergrid background, glowing diagram data packets, broadcast chapter pills, top progress bar, Focus Mode, 9:16 safe zones, and optional AI voiceover) and return a clickable studio URL.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        project: { type: 'object', description: 'Existing explainer-studio-v3 project JSON' },
+        bgStyle: { type: 'string', enum: ['aurora', 'cybergrid', 'studioLight', 'constellation', 'minimalDark', 'paperLight'], default: 'aurora' },
+        voiceover: {
+          type: 'object',
+          properties: {
+            enabled: { type: 'boolean', default: true },
+            accent: { type: 'string', enum: ['en-IN', 'en-US', 'en-GB', 'en-AU', 'en-CA', 'hi-IN'], default: 'en-IN' },
+            gender: { type: 'string', enum: ['female', 'male', 'auto'], default: 'female' },
+            tone: { type: 'string', enum: ['narrator', 'energetic', 'documentary', 'teacher', 'news'], default: 'narrator' },
+            mode: { type: 'string', enum: ['sentence', 'word'], default: 'sentence' }
+          }
+        },
         autoplay: { type: 'boolean', default: false }
       },
       required: ['project']
@@ -543,6 +619,20 @@ async function handleToolCall(name, args = {}) {
       diagram: scenes[0].diagram,
       three3d: scenes[0].three3d,
       motionGfx: scenes[0].motionGfx,
+      studioPro: {
+        bgStyle: args.bgStyle || 'aurora',
+        diagramPackets: args.diagramPackets !== false,
+        progressBar: args.progressBar !== false,
+        chapterPill: args.chapterPill !== false,
+        cinemaPolish: args.cinemaPolish !== false,
+        voice: {
+          enabled: !!(args.voiceover && args.voiceover.enabled),
+          accent: (args.voiceover && args.voiceover.accent) || 'en-IN',
+          gender: (args.voiceover && args.voiceover.gender) || 'female',
+          tone: (args.voiceover && args.voiceover.tone) || 'narrator',
+          mode: (args.voiceover && args.voiceover.mode) || 'sentence'
+        }
+      },
       scenes
     };
 
@@ -567,6 +657,66 @@ async function handleToolCall(name, args = {}) {
   if (name === 'validate_explainer_project') {
     return validateProjectPayload(args.project || {});
   }
+  if (name === 'generate_voiceover_script') {
+    const topic = args.topic || 'Your Topic';
+    const accent = args.accent || 'en-IN';
+    const gender = args.gender || 'female';
+    const tone = args.tone || 'narrator';
+    const count = Math.max(2, Math.min(8, Number(args.sceneCount) || 4));
+    const wpm = tone === 'energetic' ? 165 : tone === 'documentary' ? 125 : 145;
+    const templates = [
+      { name: '1. Hook', text: `Most people misunderstand ${topic}. Here is how it actually works in under sixty seconds.` },
+      { name: '2. Core Flow', text: `Watch each step light up as data moves cleanly from start to finish without hidden bottlenecks.` },
+      { name: '3. Deep Insight', text: `The real magic behind ${topic} is how every layer isolates responsibility while keeping latency low.` },
+      { name: '4. Takeaway', text: `Save this visual breakdown of ${topic} and apply it to your next project.` }
+    ];
+    const sceneScripts = Array.from({ length: count }, (_, idx) => {
+      const base = templates[idx] || { name: `${idx + 1}. Key Step`, text: `Next, ${topic} handles step ${idx + 1} with deterministic precision.` };
+      const words = base.text.split(/\s+/).filter(Boolean).length;
+      return {
+        scene: base.name,
+        script: base.text,
+        wordCount: words,
+        estimatedSec: Math.max(3.5, Math.round((words / wpm) * 60 * 10) / 10)
+      };
+    });
+    return {
+      topic,
+      voiceoverConfig: { enabled: true, accent, gender, tone, mode: 'sentence' },
+      wordsPerMinute: wpm,
+      scenes: sceneScripts,
+      tip: 'Pass voiceoverConfig directly into build_explainer_video({ ..., voiceover: voiceoverConfig }) so Explainer Studio speaks each scene automatically.'
+    };
+  }
+  if (name === 'upgrade_project_to_studio_grade') {
+    const proj = JSON.parse(JSON.stringify(args.project || {}));
+    proj.engine = 'explainer-studio-v3';
+    proj.vfx = { ...(proj.vfx || {}), ...makeVfx('focus') };
+    proj.layout = { ...(proj.layout || {}), safeZone916: true, showSafeZoneGuide: proj.aspect === '9:16' };
+    const vIn = args.voiceover || {};
+    proj.studioPro = {
+      bgStyle: args.bgStyle || 'aurora',
+      diagramPackets: true,
+      progressBar: true,
+      chapterPill: true,
+      cinemaPolish: true,
+      voice: {
+        enabled: vIn.enabled !== false,
+        accent: vIn.accent || 'en-IN',
+        gender: vIn.gender || 'female',
+        tone: vIn.tone || 'narrator',
+        mode: vIn.mode || 'sentence'
+      }
+    };
+    const validation = validateProjectPayload(proj);
+    const hash = await encodeProjectHash(proj);
+    const flags = args.autoplay ? '&autoplay=1' : '';
+    return {
+      studioUrl: `${STUDIO_URL}#project=${hash}${flags}`,
+      upgradedFeatures: ['Studio Pro Animated Background', 'Glowing Diagram Data Packets', 'Top Cinema Progress Bar', 'Broadcast Chapter Pill', 'Focus Mode', 'AI Voiceover Configured'],
+      validation
+    };
+  }
   if (name === 'encode_project_to_url') {
     const hash = await encodeProjectHash(args.project || {});
     const flags = args.autoplay ? '&autoplay=1' : '';
@@ -588,7 +738,7 @@ async function handleJsonRpc(msg) {
         result: {
           protocolVersion: params?.protocolVersion || '2025-03-26',
           capabilities: { tools: {} },
-          serverInfo: { name: 'explainer-studio-remote-mcp', version: '3.0.0' }
+          serverInfo: { name: 'explainer-studio-remote-mcp', version: '3.5.0' }
         }
       };
     }
@@ -615,7 +765,7 @@ export default {
     if (request.method === 'GET') {
       return new Response(JSON.stringify({
         name: 'explainer-studio-remote-mcp',
-        version: '3.0.0',
+        version: '3.5.0',
         status: 'online',
         mcpEndpoint: `${url.origin}/mcp`,
         studioUrl: STUDIO_URL,

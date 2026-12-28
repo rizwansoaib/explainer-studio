@@ -2891,9 +2891,112 @@
         <button class="btn sm fx-clean-btn" id="previewFocusVfxBtn" title="One-click Focus Mode: stops shake, booming circles, blur &amp; distractions">🎯 Focus</button>
         <button class="btn sm fx-clean-btn" id="previewCleanVfxBtn" title="Single-click toggle all VFX &amp; Camera Off for clean preview">✨ VFX On</button>
         <button class="btn sm fx-clean-btn" id="previewCleanSfxBtn" title="Single-click toggle Studio Audio FX &amp; Ambient Bed Off for clean SFX in preview">🎛 FX On</button>
+        <button class="btn sm fx-clean-btn" id="previewVoiceBtn" title="Enable / Disable AI Voiceover Read-Aloud (India/USA/UK Male &amp; Female)">🗣️ Voice Off</button>
+        <button class="btn sm fx-clean-btn" id="openStudioProBtn" title="Studio Pro: Voiceover Accents/Tones, Animated Backgrounds, Diagram Packets &amp; Broadcast HUD">💎 Studio Pro</button>
         <button class="btn icon" id="muteBtn" title="Mute / Unmute">🔊</button>
       </div>
     </main>
+  </div>
+</div>
+
+<!-- STUDIO PRO V4 MODAL (VOICEOVER + BACKGROUNDS + DIAGRAM PACKETS + BROADCAST HUD) -->
+<div class="modal-backdrop" id="studioProModal">
+  <div class="modal" style="max-width:560px;max-height:88vh;overflow-y:auto;">
+    <div class="modal-head">
+      <span>💎 Studio Pro — Voiceover, Backgrounds &amp; Broadcast Polish</span>
+      <button class="btn sm" id="closeStudioProBtn">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="padding:12px;border:1px solid rgba(99,102,241,0.35);border-radius:12px;background:rgba(99,102,241,0.08);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:13px;">🎙️ AI Voiceover &amp; Word Read-Aloud</strong>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" id="spVoiceEnabled" /> Enable Voiceover
+          </label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field" style="margin:0;">
+            <span class="field-label">Region / Accent</span>
+            <select id="spVoiceAccent">
+              <option value="en-IN">🇮🇳 India (English)</option>
+              <option value="en-US">🇺🇸 USA (English)</option>
+              <option value="en-GB">🇬🇧 UK (English)</option>
+              <option value="en-AU">🇦🇺 Australia (English)</option>
+              <option value="en-CA">🇨🇦 Canada (English)</option>
+              <option value="hi-IN">🇮🇳 India (Hindi)</option>
+              <option value="auto">🌐 Auto Best</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <span class="field-label">Voice Gender</span>
+            <select id="spVoiceGender">
+              <option value="female">👩 Female</option>
+              <option value="male">👨 Male</option>
+              <option value="auto">✨ Auto</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <span class="field-label">Voice Tone / Style</span>
+            <select id="spVoiceTone">
+              <option value="narrator">🎬 Studio Narrator (Balanced)</option>
+              <option value="energetic">⚡ Energetic Creator / Shorts</option>
+              <option value="documentary">🎥 Deep Documentary</option>
+              <option value="teacher">📚 Warm Teacher / Explainer</option>
+              <option value="news">📺 Broadcast News Anchor</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <span class="field-label">Read Mode</span>
+            <select id="spVoiceMode">
+              <option value="sentence">Sentence Sync (Smooth)</option>
+              <option value="word">Word-by-Word Read</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+          <div class="field" style="margin:0;">
+            <span class="field-label">Speech Rate: <strong id="spVoiceRateVal">1.00×</strong></span>
+            <input type="range" id="spVoiceRate" min="0.7" max="1.5" step="0.05" value="1.0" />
+          </div>
+          <div class="field" style="margin:0;">
+            <span class="field-label">Voice Pitch: <strong id="spVoicePitchVal">1.00</strong></span>
+            <input type="range" id="spVoicePitch" min="0.7" max="1.35" step="0.05" value="1.0" />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap;">
+          <span id="spVoiceMatchedLabel" style="font-size:11px;opacity:0.8;">Voice: Auto-detecting system voices...</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn sm soft" id="spTestVoiceBtn" type="button">▶ Test Voice</button>
+            <button class="btn sm" id="spStopVoiceBtn" type="button">⏹ Stop</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:12px;border:1px solid rgba(56,189,248,0.3);border-radius:12px;background:rgba(56,189,248,0.06);">
+        <strong style="font-size:13px;display:block;margin-bottom:8px;">🌌 Studio-Grade Animated Background</strong>
+        <div class="field" style="margin:0;">
+          <select id="spBgStyle">
+            <option value="default">Theme Default</option>
+            <option value="aurora">🌌 Liquid Aurora Mesh (Apple / Stripe Style)</option>
+            <option value="cybergrid">🕸️ 3D Perspective Horizon Grid (Tech / AI)</option>
+            <option value="studioLight">💡 Broadcast Studio Key-Light + Micro-Grid</option>
+            <option value="constellation">✨ Neural Constellation (Drifting Nodes)</option>
+            <option value="minimalDark">🖤 OLED Ultra-Clean Obsidian (Max Legibility)</option>
+            <option value="paperLight">📄 Editorial Ivory Daylight (Clean White)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="padding:12px;border:1px solid rgba(16,185,129,0.3);border-radius:12px;background:rgba(16,185,129,0.06);">
+        <strong style="font-size:13px;display:block;margin-bottom:8px;">📊 Advanced Diagram &amp; Broadcast Cinema Polish</strong>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="spDiagPackets" checked /> ⚡ Animated Data Packets</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="spProgressBar" checked /> 📏 Top Cinema Progress Bar</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="spChapterPill" checked /> 🏷️ Broadcast Chapter Pill</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="spCinemaPolish" checked /> 🎬 Studio Vignette &amp; Key-Light</label>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -11673,6 +11776,7 @@
       flarePulse = 0;
     }
     drawBackground(c, W, H, t, energy);
+    if (typeof drawStudioProBackground === 'function') drawStudioProBackground(c, W, H, t, scale, energy);
     if (state.three3d && state.three3d.enabled && vfxMaster) {
       drawThree3dLayer(c, W, H, t, scale);
     }
@@ -11683,10 +11787,12 @@
     if (state.playback.playing) {
       if (activeSentence && !state.playback.triggeredSentences.has(activeSentence.idx)) {
         state.playback.triggeredSentences.add(activeSentence.idx);
+        if (typeof studioVoiceover !== 'undefined') studioVoiceover.onSentence(activeSentence);
         if (state.sfx.allSfxEnabled !== false && state.sfx.enabled && state.sfx.transSfxEnabled !== false && activeSentence.idx > 0) audio.play(state.sfx.transSfx, state.sfx.pitchRand, 0.55);
       }
       if (activeToken && !state.playback.triggeredTokens.has(activeToken.id)) {
         state.playback.triggeredTokens.add(activeToken.id);
+        if (typeof studioVoiceover !== 'undefined') studioVoiceover.onToken(activeToken);
         const isEmph = activeToken.tag !== 'normal' && !['underline', 'color', 'ghost', 'whisper', 'secret', 'blur', 'chalk', 'quote'].includes(activeToken.tag);
         if (!stopShake) {
           if ((activeToken.override && activeToken.override.shake) || ['slam', 'shake', 'stamp', 'fire', 'shock', 'hook', 'command', 'urgent'].includes(activeToken.tag)) shakeTrauma = Math.min(1, shakeTrauma + 0.95);
@@ -11900,6 +12006,7 @@
     const isBlankPreview = !!(state.playback && state.playback.blankPreview);
     if (!isBlankPreview && state.diagram && state.diagram.enabled) {
       drawDiagramOverlay(c, W, H, t, activeSentence, scale, energy);
+      if (typeof drawStudioProDiagramPackets === 'function') drawStudioProDiagramPackets(c, W, H, t, scale);
     }
 
     // Words (skipped when Blank Screen is active)
@@ -13835,6 +13942,7 @@
         c.restore();
       }
     }
+    if (typeof drawStudioProBroadcastHUD === 'function') drawStudioProBroadcastHUD(c, W, H, t, scale, activeSentence, activeToken);
     if (c === ctx) {
       if (!isExporting && (hoveredWordId || editingWordId)) {
         const targetId = editingWordId || hoveredWordId;
@@ -14770,6 +14878,7 @@
   }
 
   function setPlaying(play) {
+    if (!play && typeof studioVoiceover !== 'undefined') studioVoiceover.stop();
     state.playback.playing = play;
     document.getElementById('playBtn').textContent = play ? '❚❚' : '▶';
     if (play) {
@@ -14840,7 +14949,440 @@
       document.getElementById('exportPctText').textContent = pct + '%';
     }
 
-    requestAnimationFrame(tick);
+  
+  // ================= STUDIO_PRO_V4_MARKER: VOICEOVER + BACKGROUNDS + PACKETS + BROADCAST HUD =================
+  state.studioPro = state.studioPro || {
+    bgStyle: 'default',
+    diagramPackets: true,
+    progressBar: true,
+    chapterPill: true,
+    cinemaPolish: true,
+    voice: {
+      enabled: false,
+      accent: 'en-IN',
+      gender: 'female',
+      tone: 'narrator',
+      mode: 'sentence',
+      rate: 1.0,
+      pitch: 1.0
+    }
+  };
+
+  const STUDIO_TONE_PRESETS = {
+    narrator: { rate: 1.0, pitch: 1.0 },
+    energetic: { rate: 1.18, pitch: 1.08 },
+    documentary: { rate: 0.90, pitch: 0.84 },
+    teacher: { rate: 0.96, pitch: 1.04 },
+    news: { rate: 1.08, pitch: 0.96 }
+  };
+
+  const FEMALE_VOICE_HINTS = ['neerja', 'veena', 'heera', 'samantha', 'victoria', 'karen', 'moira', 'tessa', 'fiona', 'kate', 'serena', 'susan', 'zira', 'aria', 'jenny', 'sonia', 'libby', 'female', 'woman', 'swara', 'lekha', 'aditi', 'raveena'];
+  const MALE_VOICE_HINTS = ['prabhat', 'rishi', 'daniel', 'alex', 'fred', 'oliver', 'arthur', 'david', 'mark', 'guy', 'ryan', 'george', 'james', 'male', 'man', 'madhur', 'hemant', 'ravish'];
+
+  const studioVoiceover = (() => {
+    let voices = [];
+    let lastSpokenSentenceIdx = -1;
+    let lastSpokenTokenId = null;
+
+    function loadVoices() {
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+      voices = window.speechSynthesis.getVoices() || [];
+      updateVoiceLabel();
+      return voices;
+    }
+
+    function pickBestVoice() {
+      if (!voices.length) loadVoices();
+      if (!voices.length) return null;
+      const cfg = state.studioPro.voice;
+      const targetLang = (cfg.accent || 'en-IN').toLowerCase();
+      const targetGender = (cfg.gender || 'female').toLowerCase();
+
+      let pool = voices;
+      if (targetLang !== 'auto') {
+        const exact = voices.filter(v => (v.lang || '').toLowerCase() === targetLang);
+        const prefix = voices.filter(v => (v.lang || '').toLowerCase().startsWith(targetLang.split('-')[0]));
+        pool = exact.length ? exact : (prefix.length ? prefix : voices);
+      }
+
+      if (targetGender === 'female' || targetGender === 'male') {
+        const hints = targetGender === 'female' ? FEMALE_VOICE_HINTS : MALE_VOICE_HINTS;
+        const genderMatches = pool.filter(v => {
+          const n = (v.name || '').toLowerCase();
+          return hints.some(h => n.includes(h));
+        });
+        if (genderMatches.length) return genderMatches[0];
+      }
+      return pool[0] || voices[0];
+    }
+
+    function updateVoiceLabel() {
+      const el = document.getElementById('spVoiceMatchedLabel');
+      if (!el) return;
+      const v = pickBestVoice();
+      if (!('speechSynthesis' in window)) {
+        el.textContent = 'Web Speech API not supported in this browser.';
+        return;
+      }
+      el.textContent = v ? `Matched Voice: ${v.name} (${v.lang})` : 'Waiting for system voices...';
+    }
+
+    function cleanSpokenText(raw) {
+      return String(raw || '')
+        .replace(/\[[^\]]+\]/g, '')
+        .replace(/[#*_`~]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function speakText(text, interrupt = true) {
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+      const clean = cleanSpokenText(text);
+      if (!clean) return;
+      const cfg = state.studioPro.voice;
+      if (interrupt) window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(clean);
+      const chosen = pickBestVoice();
+      if (chosen) {
+        utter.voice = chosen;
+        utter.lang = chosen.lang;
+      } else if (cfg.accent && cfg.accent !== 'auto') {
+        utter.lang = cfg.accent;
+      }
+      let basePitch = Number(cfg.pitch) || 1.0;
+      if (chosen) {
+        const n = (chosen.name || '').toLowerCase();
+        const looksFemale = FEMALE_VOICE_HINTS.some(h => n.includes(h));
+        const looksMale = MALE_VOICE_HINTS.some(h => n.includes(h));
+        if (cfg.gender === 'male' && looksFemale && !looksMale) basePitch = Math.max(0.72, basePitch - 0.16);
+        if (cfg.gender === 'female' && looksMale && !looksFemale) basePitch = Math.min(1.32, basePitch + 0.14);
+      }
+      utter.rate = Math.max(0.65, Math.min(1.8, (Number(cfg.rate) || 1.0) * (state.playback.speed || 1)));
+      utter.pitch = Math.max(0.65, Math.min(1.45, basePitch));
+      utter.volume = state.sfx && state.sfx.muted ? 0 : 1;
+      try { window.speechSynthesis.speak(utter); } catch (_) {}
+    }
+
+    function onSentence(sent) {
+      if (!state.studioPro.voice.enabled || !sent) return;
+      if (state.studioPro.voice.mode !== 'sentence') return;
+      if (sent.idx === lastSpokenSentenceIdx) return;
+      lastSpokenSentenceIdx = sent.idx;
+      const text = sent.rawText || sent.text || state.tokens.filter(t => t.sIdx === sent.idx).map(t => t.text).join(' ');
+      speakText(text, true);
+    }
+
+    function onToken(tok) {
+      if (!state.studioPro.voice.enabled || !tok) return;
+      if (state.studioPro.voice.mode !== 'word') return;
+      if (tok.id === lastSpokenTokenId) return;
+      lastSpokenTokenId = tok.id;
+      speakText(tok.text, true);
+    }
+
+    function stop() {
+      lastSpokenSentenceIdx = -1;
+      lastSpokenTokenId = null;
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+
+    function testSample() {
+      const acc = state.studioPro.voice.accent;
+      const samples = {
+        'en-IN': 'Welcome to Explainer Studio. Let us break down this architecture step by step with crystal-clear clarity.',
+        'hi-IN': 'Explainer Studio mein aapka swagat hai. Aaiye is concept ko step by step samajhte hain.',
+        'en-GB': 'Welcome to Explainer Studio. Here is how modern systems scale cleanly in under sixty seconds.',
+        'en-AU': 'Welcome to Explainer Studio. Watch how every piece of this workflow connects in real time.',
+        'en-US': 'Welcome to Explainer Studio. Let us turn complex ideas into studio-grade visual explanations.'
+      };
+      speakText(samples[acc] || samples['en-US'], true);
+    }
+
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    return { onSentence, onToken, stop, testSample, updateVoiceLabel, speakText };
+  })();
+
+  function drawStudioProBackground(c, W, H, t, scale, energy) {
+    const style = (state.studioPro && state.studioPro.bgStyle) || 'default';
+    if (style === 'default' || (state.vfx && state.vfx.bgMode === 'transparent')) return;
+    c.save();
+    if (style === 'aurora') {
+      const g = c.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, '#070b18');
+      g.addColorStop(0.5, '#0c1228');
+      g.addColorStop(1, '#090d1c');
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+      const orbs = [
+        { x: W * (0.24 + 0.08 * Math.sin(t * 0.45)), y: H * (0.28 + 0.06 * Math.cos(t * 0.35)), r: Math.max(W, H) * 0.44, col: 'rgba(99, 102, 241, 0.26)' },
+        { x: W * (0.78 + 0.07 * Math.cos(t * 0.4)), y: H * (0.34 + 0.08 * Math.sin(t * 0.32)), r: Math.max(W, H) * 0.40, col: 'rgba(56, 189, 248, 0.22)' },
+        { x: W * (0.52 + 0.09 * Math.sin(t * 0.28 + 1.5)), y: H * (0.76 + 0.05 * Math.cos(t * 0.38)), r: Math.max(W, H) * 0.42, col: 'rgba(236, 72, 153, 0.16)' }
+      ];
+      orbs.forEach(o => {
+        const rg = c.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+        rg.addColorStop(0, o.col);
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = rg;
+        c.fillRect(0, 0, W, H);
+      });
+    } else if (style === 'cybergrid') {
+      c.fillStyle = '#050814';
+      c.fillRect(0, 0, W, H);
+      const horizonY = H * 0.56;
+      const glow = c.createRadialGradient(W * 0.5, horizonY, 0, W * 0.5, horizonY, W * 0.65);
+      glow.addColorStop(0, 'rgba(56, 189, 248, 0.20)');
+      glow.addColorStop(1, 'rgba(5, 8, 20, 0)');
+      c.fillStyle = glow;
+      c.fillRect(0, 0, W, H);
+      c.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+      c.lineWidth = Math.max(1, 1.1 * scale);
+      for (let i = -10; i <= 10; i++) {
+        c.beginPath();
+        c.moveTo(W * 0.5 + i * W * 0.045, horizonY);
+        c.lineTo(W * 0.5 + i * W * 0.22, H);
+        c.stroke();
+      }
+      const shift = (t * 0.35) % 1;
+      for (let j = 0; j < 10; j++) {
+        const p = Math.pow((j + shift) / 10, 1.85);
+        const y = horizonY + p * (H - horizonY);
+        c.beginPath();
+        c.moveTo(0, y);
+        c.lineTo(W, y);
+        c.stroke();
+      }
+    } else if (style === 'studioLight') {
+      c.fillStyle = '#0b1020';
+      c.fillRect(0, 0, W, H);
+      const key = c.createRadialGradient(W * 0.5, H * 0.16, 0, W * 0.5, H * 0.35, Math.max(W, H) * 0.72);
+      key.addColorStop(0, 'rgba(148, 163, 184, 0.16)');
+      key.addColorStop(0.55, 'rgba(30, 41, 59, 0.08)');
+      key.addColorStop(1, 'rgba(2, 6, 23, 0.5)');
+      c.fillStyle = key;
+      c.fillRect(0, 0, W, H);
+      c.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+      c.lineWidth = 1;
+      const step = Math.round(48 * scale);
+      for (let x = 0; x < W; x += step) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+      for (let y = 0; y < H; y += step) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    } else if (style === 'constellation') {
+      c.fillStyle = '#070b16';
+      c.fillRect(0, 0, W, H);
+      const pts = [];
+      for (let k = 0; k < 24; k++) {
+        const px = ((k * 173.3) % 100) / 100 * W + Math.sin(t * 0.4 + k) * 26 * scale;
+        const py = ((k * 97.7) % 100) / 100 * H + Math.cos(t * 0.35 + k * 1.3) * 22 * scale;
+        pts.push({ x: px, y: py });
+      }
+      c.strokeStyle = 'rgba(99, 102, 241, 0.15)';
+      c.lineWidth = 1 * scale;
+      const maxD = 220 * scale;
+      for (let a = 0; a < pts.length; a++) {
+        for (let b = a + 1; b < pts.length; b++) {
+          const dx = pts[a].x - pts[b].x, dy = pts[a].y - pts[b].y;
+          if (dx * dx + dy * dy < maxD * maxD) {
+            c.beginPath(); c.moveTo(pts[a].x, pts[a].y); c.lineTo(pts[b].x, pts[b].y); c.stroke();
+          }
+        }
+      }
+      c.fillStyle = 'rgba(129, 140, 248, 0.55)';
+      pts.forEach(p => { c.beginPath(); c.arc(p.x, p.y, 2.4 * scale, 0, Math.PI * 2); c.fill(); });
+    } else if (style === 'minimalDark') {
+      c.fillStyle = '#06080f';
+      c.fillRect(0, 0, W, H);
+    } else if (style === 'paperLight') {
+      c.fillStyle = '#f8f7f3';
+      c.fillRect(0, 0, W, H);
+      c.strokeStyle = 'rgba(15, 23, 42, 0.045)';
+      c.lineWidth = 1;
+      const step = Math.round(40 * scale);
+      for (let x = 0; x < W; x += step) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+      for (let y = 0; y < H; y += step) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    }
+    c.restore();
+  }
+
+  function drawStudioProDiagramPackets(c, W, H, t, scale) {
+    if (!state.studioPro || !state.studioPro.diagramPackets) return;
+    if (!state.diagram || !state.diagram.enabled || !Array.isArray(state.diagram.items) || !state.diagram.items.length) return;
+    const byId = new Map();
+    state.diagram.items.forEach(it => { if (it && it.id) byId.set(it.id, it); });
+    const connectors = state.diagram.items.filter(it => it && (it.type === 'arrow' || it.type === 'line') && it.fromId && it.toId);
+    if (!connectors.length) return;
+    c.save();
+    connectors.forEach((edge, idx) => {
+      const a = byId.get(edge.fromId);
+      const b = byId.get(edge.toId);
+      if (!a || !b) return;
+      const ax = (a.x ?? 0.5) * W, ay = (a.y ?? 0.5) * H;
+      const bx = (b.x ?? 0.5) * W, by = (b.y ?? 0.5) * H;
+      const phase = ((t * 0.72) + idx * 0.23) % 1;
+      const px = ax + (bx - ax) * phase;
+      const py = ay + (by - ay) * phase;
+      const col = edge.color || '#38bdf8';
+      const rg = c.createRadialGradient(px, py, 0, px, py, 14 * scale);
+      rg.addColorStop(0, '#ffffff');
+      rg.addColorStop(0.35, col);
+      rg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      c.fillStyle = rg;
+      c.beginPath();
+      c.arc(px, py, 14 * scale, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.arc(px, py, 3.2 * scale, 0, Math.PI * 2);
+      c.fill();
+    });
+    c.restore();
+  }
+
+  function drawStudioProBroadcastHUD(c, W, H, t, scale, activeSentence, activeToken) {
+    const sp = state.studioPro;
+    if (!sp) return;
+    c.save();
+    if (sp.cinemaPolish && (!state.vfx || state.vfx.bgMode !== 'transparent') && sp.bgStyle !== 'paperLight') {
+      const vig = c.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.36, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.28)');
+      c.fillStyle = vig;
+      c.fillRect(0, 0, W, H);
+    }
+    if (sp.progressBar) {
+      const dur = Math.max(0.1, state.playback.duration || 5);
+      const frac = Math.max(0, Math.min(1, t / dur));
+      const barH = Math.max(3, Math.round(4 * scale));
+      c.fillStyle = 'rgba(255,255,255,0.12)';
+      c.fillRect(0, 0, W, barH);
+      const pg = c.createLinearGradient(0, 0, W * frac, 0);
+      pg.addColorStop(0, '#6366f1');
+      pg.addColorStop(0.5, '#38bdf8');
+      pg.addColorStop(1, '#34d399');
+      c.fillStyle = pg;
+      c.fillRect(0, 0, W * frac, barH);
+    }
+    if (sp.chapterPill && Array.isArray(scenes) && scenes.length > 0) {
+      const sc = scenes[activeSceneIdx] || { name: 'Scene 1' };
+      const label = `${String(activeSceneIdx + 1).padStart(2, '0')} / ${String(scenes.length).padStart(2, '0')}  ·  ${String(sc.name || 'EXPLAINER').toUpperCase()}`;
+      const isVert = state.aspect === '9:16';
+      const padX = Math.round((isVert ? 24 : 32) * scale);
+      const padY = Math.round((isVert ? 74 : 26) * scale);
+      const fs = Math.round(13 * scale);
+      c.font = `700 ${fs}px Inter, system-ui, sans-serif`;
+      const tw = c.measureText(label).width;
+      const pw = tw + 26 * scale;
+      const ph = 28 * scale;
+      c.fillStyle = sp.bgStyle === 'paperLight' ? 'rgba(15, 23, 42, 0.88)' : 'rgba(15, 23, 42, 0.72)';
+      c.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      c.lineWidth = 1.2 * scale;
+      roundRect(c, padX, padY, pw, ph, ph / 2);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#38bdf8';
+      c.beginPath();
+      c.arc(padX + 12 * scale, padY + ph / 2, 3.5 * scale, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#f8fafc';
+      c.textAlign = 'left';
+      c.textBaseline = 'middle';
+      c.fillText(label, padX + 22 * scale, padY + ph / 2 + 0.5 * scale);
+    }
+    c.restore();
+  }
+
+  function syncStudioProUI() {
+    const sp = state.studioPro;
+    const vBtn = document.getElementById('previewVoiceBtn');
+    if (vBtn) {
+      vBtn.classList.toggle('active', !!sp.voice.enabled);
+      vBtn.textContent = sp.voice.enabled ? '🗣️ Voice On' : '🗣️ Voice Off';
+    }
+    const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+    const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+    setChk('spVoiceEnabled', sp.voice.enabled);
+    setVal('spVoiceAccent', sp.voice.accent);
+    setVal('spVoiceGender', sp.voice.gender);
+    setVal('spVoiceTone', sp.voice.tone);
+    setVal('spVoiceMode', sp.voice.mode);
+    setVal('spVoiceRate', sp.voice.rate);
+    setVal('spVoicePitch', sp.voice.pitch);
+    const rv = document.getElementById('spVoiceRateVal');
+    if (rv) rv.textContent = Number(sp.voice.rate).toFixed(2) + '×';
+    const pv = document.getElementById('spVoicePitchVal');
+    if (pv) pv.textContent = Number(sp.voice.pitch).toFixed(2);
+    setVal('spBgStyle', sp.bgStyle);
+    setChk('spDiagPackets', sp.diagramPackets);
+    setChk('spProgressBar', sp.progressBar);
+    setChk('spChapterPill', sp.chapterPill);
+    setChk('spCinemaPolish', sp.cinemaPolish);
+    studioVoiceover.updateVoiceLabel();
+  }
+
+  function applyStudioProFromProject(p) {
+    if (!p || typeof p !== 'object') return;
+    const spIn = p.studioPro || {};
+    const vIn = p.voiceover || p.audio || spIn.voice || {};
+    if (spIn.bgStyle) state.studioPro.bgStyle = spIn.bgStyle;
+    if (typeof spIn.diagramPackets === 'boolean') state.studioPro.diagramPackets = spIn.diagramPackets;
+    if (typeof spIn.progressBar === 'boolean') state.studioPro.progressBar = spIn.progressBar;
+    if (typeof spIn.chapterPill === 'boolean') state.studioPro.chapterPill = spIn.chapterPill;
+    if (typeof spIn.cinemaPolish === 'boolean') state.studioPro.cinemaPolish = spIn.cinemaPolish;
+    if (typeof vIn.enabled === 'boolean') state.studioPro.voice.enabled = vIn.enabled;
+    if (vIn.accent) state.studioPro.voice.accent = vIn.accent;
+    if (vIn.gender) state.studioPro.voice.gender = vIn.gender;
+    if (vIn.tone && STUDIO_TONE_PRESETS[vIn.tone]) {
+      state.studioPro.voice.tone = vIn.tone;
+      state.studioPro.voice.rate = vIn.rate || STUDIO_TONE_PRESETS[vIn.tone].rate;
+      state.studioPro.voice.pitch = vIn.pitch || STUDIO_TONE_PRESETS[vIn.tone].pitch;
+    }
+    if (vIn.mode) state.studioPro.voice.mode = vIn.mode;
+    syncStudioProUI();
+  }
+
+  (function bindStudioProEvents() {
+    const modal = document.getElementById('studioProModal');
+    const openBtn = document.getElementById('openStudioProBtn');
+    const closeBtn = document.getElementById('closeStudioProBtn');
+    const vBtn = document.getElementById('previewVoiceBtn');
+    if (openBtn && modal) openBtn.addEventListener('click', () => { syncStudioProUI(); modal.classList.add('open'); });
+    if (closeBtn && modal) closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+    if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+    if (vBtn) vBtn.addEventListener('click', () => {
+      state.studioPro.voice.enabled = !state.studioPro.voice.enabled;
+      if (!state.studioPro.voice.enabled) studioVoiceover.stop();
+      syncStudioProUI();
+      toast(state.studioPro.voice.enabled ? '🗣️ AI Voiceover Enabled' : '🔇 AI Voiceover Disabled');
+    });
+    const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+    on('spVoiceEnabled', 'change', (e) => { state.studioPro.voice.enabled = e.target.checked; if (!e.target.checked) studioVoiceover.stop(); syncStudioProUI(); });
+    on('spVoiceAccent', 'change', (e) => { state.studioPro.voice.accent = e.target.value; studioVoiceover.updateVoiceLabel(); });
+    on('spVoiceGender', 'change', (e) => { state.studioPro.voice.gender = e.target.value; studioVoiceover.updateVoiceLabel(); });
+    on('spVoiceTone', 'change', (e) => {
+      state.studioPro.voice.tone = e.target.value;
+      const pr = STUDIO_TONE_PRESETS[e.target.value];
+      if (pr) { state.studioPro.voice.rate = pr.rate; state.studioPro.voice.pitch = pr.pitch; }
+      syncStudioProUI();
+    });
+    on('spVoiceMode', 'change', (e) => { state.studioPro.voice.mode = e.target.value; });
+    on('spVoiceRate', 'input', (e) => { state.studioPro.voice.rate = parseFloat(e.target.value); syncStudioProUI(); });
+    on('spVoicePitch', 'input', (e) => { state.studioPro.voice.pitch = parseFloat(e.target.value); syncStudioProUI(); });
+    on('spTestVoiceBtn', 'click', () => studioVoiceover.testSample());
+    on('spStopVoiceBtn', 'click', () => studioVoiceover.stop());
+    on('spBgStyle', 'change', (e) => { state.studioPro.bgStyle = e.target.value; });
+    on('spDiagPackets', 'change', (e) => { state.studioPro.diagramPackets = e.target.checked; });
+    on('spProgressBar', 'change', (e) => { state.studioPro.progressBar = e.target.checked; });
+    on('spChapterPill', 'change', (e) => { state.studioPro.chapterPill = e.target.checked; });
+    on('spCinemaPolish', 'change', (e) => { state.studioPro.cinemaPolish = e.target.checked; });
+    syncStudioProUI();
+  })();
+  // ================= END STUDIO_PRO_V4_MARKER =================
+
+  requestAnimationFrame(tick);
   }
 
   function escapeHtml(s) {
@@ -15681,6 +16223,7 @@
     if (p.sfx) state.sfx = { ...state.sfx, ...p.sfx };
     if (p.three3d) state.three3d = { ...state.three3d, ...p.three3d };
     if (p.motionGfx) state.motionGfx = { ...state.motionGfx, ...p.motionGfx };
+    if (typeof applyStudioProFromProject === 'function') applyStudioProFromProject(p);
     if (p.diagram) {
       const hasItems = Array.isArray(p.diagram.items) && p.diagram.items.length > 0;
       const resolvedMode = hasItems ? 'board' : ((p.diagram.mode === 'live') ? 'board' : (p.diagram.mode || 'board'));
