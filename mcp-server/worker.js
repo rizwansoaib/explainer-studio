@@ -563,6 +563,68 @@ const TOOLS = [
       },
       required: ['project']
     }
+  },
+  {
+    name: 'write_tagged_explainer_script',
+    description: 'Specialist Scriptwriter Skill: writes high-retention multi-scene explainer scripts pre-annotated with Explainer Studio active inline tags ([hook], [badge], [neon], [gold], [focus], [proof], [ai], [cloud], [code], [urgent], [trust], [contrast], [pill]) tailored to platform and duration.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        topic: { type: 'string', description: 'Main topic or question to explain' },
+        platform: { type: 'string', enum: ['youtube_shorts', 'instagram_reels', 'youtube_16_9', 'linkedin'], default: 'youtube_shorts' },
+        domain: { type: 'string', enum: ['tech', 'ai', 'finance', 'science', 'creator', 'business', 'general'], default: 'tech' },
+        sceneCount: { type: 'number', default: 4 },
+        tone: { type: 'string', enum: ['punchy', 'educational', 'cinematic', 'conversational'], default: 'punchy' }
+      },
+      required: ['topic']
+    }
+  },
+  {
+    name: 'design_sfx_audio_plan',
+    description: 'Specialist SFX & Audio Designer Skill: returns a studio-grade SFX cue map, ambient bed, and AI Voiceover configuration (India/USA/UK/AU/Hindi, Male/Female, Tone) tailored to the video style.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        topic: { type: 'string' },
+        vibe: { type: 'string', enum: ['tech_cinematic', 'viral_shorts', 'documentary', 'minimal_focus', 'finance_clean'], default: 'tech_cinematic' },
+        accent: { type: 'string', enum: ['en-IN', 'en-US', 'en-GB', 'en-AU', 'en-CA', 'hi-IN'], default: 'en-IN' },
+        gender: { type: 'string', enum: ['female', 'male', 'auto'], default: 'female' },
+        voiceEnabled: { type: 'boolean', default: true }
+      },
+      required: ['topic']
+    }
+  },
+  {
+    name: 'design_vfx_and_background_plan',
+    description: 'Specialist VFX & Background Art Director Skill: designs a distraction-free, billion-dollar visual look (bgStyle, vfx, camera, three3d, cinemaPolish, diagramPackets, chapterPill, progressBar) optimized for clarity.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        topic: { type: 'string' },
+        style: { type: 'string', enum: ['apple_keynote', 'cyber_tech', 'focus_clean', 'viral_kinetic', 'editorial_daylight'], default: 'apple_keynote' },
+        aspect: { type: 'string', enum: ['16:9', '9:16', '1:1', '4:5'], default: '16:9' }
+      },
+      required: ['topic']
+    }
+  },
+  {
+    name: 'design_diagram_and_image_board',
+    description: 'Specialist Diagram & Image Visual Architect Skill: creates a complete diagramBoard JSON with nodes, icons, metrics, custom imageUrl slots + AI image prompts, animated fromId -> toId connections, and 9:16 safe-zone layout.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        topic: { type: 'string' },
+        steps: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Optional list of 3 to 7 step titles to wire together'
+        },
+        layout: { type: 'string', enum: ['flow', 'row', 'grid', 'stack', 'hub', 'comparison', 'timeline', 'architecture'], default: 'flow' },
+        aspect: { type: 'string', enum: ['16:9', '9:16', '1:1'], default: '16:9' },
+        includeImagePrompts: { type: 'boolean', default: true }
+      },
+      required: ['topic']
+    }
   }
 ];
 
@@ -657,6 +719,137 @@ async function handleToolCall(name, args = {}) {
   if (name === 'validate_explainer_project') {
     return validateProjectPayload(args.project || {});
   }
+  // WORKER_SKILLS_V40
+  if (name === 'write_tagged_explainer_script') {
+    const topic = args.topic || 'Your Topic';
+    const platform = args.platform || 'youtube_shorts';
+    const domain = args.domain || 'tech';
+    const count = Math.max(2, Math.min(8, Number(args.sceneCount) || 4));
+    const domainTag = {
+      tech: 'code', ai: 'ai', finance: 'gold', science: 'neon', creator: 'badge', business: 'trust', general: 'focus'
+    }[domain] || 'focus';
+    const scenes = [
+      {
+        scene: '1. Hook',
+        script: `[hook]Most[/hook] people misunderstand [${domainTag}]${topic}[/${domainTag}]. Watch how it [neon]actually[/neon] works.`,
+        activeTagsUsed: ['hook', domainTag, 'neon'],
+        targetDuration: 4.5
+      },
+      {
+        scene: '2. Core Mechanism',
+        script: `First, the request enters with [badge]zero friction[/badge] and flows [focus]step by step[/focus] through each layer.`,
+        activeTagsUsed: ['badge', 'focus'],
+        targetDuration: 6.5
+      },
+      {
+        scene: '3. Why It Matters',
+        script: `Instead of [contrast]slow guesswork[/contrast], this design delivers [proof]instant speed[/proof] and [trust]reliability[/trust].`,
+        activeTagsUsed: ['contrast', 'proof', 'trust'],
+        targetDuration: 5.5
+      },
+      {
+        scene: '4. Takeaway',
+        script: `Remember [${domainTag}]${topic}[/${domainTag}] in one line: [gold]clarity beats complexity[/gold] every time.`,
+        activeTagsUsed: [domainTag, 'gold'],
+        targetDuration: 4.5
+      }
+    ].slice(0, count);
+    return {
+      topic,
+      platform,
+      domain,
+      availableActiveTags: ['hook', 'badge', 'neon', 'gold', 'focus', 'proof', 'ai', 'cloud', 'code', 'urgent', 'trust', 'contrast', 'pill', 'underline', 'sparkle'],
+      scenes,
+      usageTip: 'Pass each scene.script directly into build_explainer_video scenes[].script for synchronized kinetic typography + SFX.'
+    };
+  }
+  if (name === 'design_sfx_audio_plan') {
+    const vibe = args.vibe || 'tech_cinematic';
+    const presets = {
+      tech_cinematic: { sfx: { enabled: true, allSfxEnabled: true, transSfx: 'swooshAir', ambient: 'spaceDrone', ambientEnabled: true, pitchRand: 0.08 }, tone: 'narrator' },
+      viral_shorts: { sfx: { enabled: true, allSfxEnabled: true, transSfx: 'whipFast', ambient: 'none', ambientEnabled: false, pitchRand: 0.12 }, tone: 'energetic' },
+      documentary: { sfx: { enabled: true, allSfxEnabled: true, transSfx: 'pianoChord', ambient: 'warmPad', ambientEnabled: true, pitchRand: 0.04 }, tone: 'documentary' },
+      minimal_focus: { sfx: { enabled: true, allSfxEnabled: true, transSfx: 'glassPing', ambient: 'none', ambientEnabled: false, pitchRand: 0.03 }, tone: 'teacher' },
+      finance_clean: { sfx: { enabled: true, allSfxEnabled: true, transSfx: 'chime', ambient: 'none', ambientEnabled: false, pitchRand: 0.05 }, tone: 'news' }
+    };
+    const chosen = presets[vibe] || presets.tech_cinematic;
+    return {
+      topic: args.topic || 'Explainer',
+      vibe,
+      sfx: chosen.sfx,
+      voiceover: {
+        enabled: args.voiceEnabled !== false,
+        accent: args.accent || 'en-IN',
+        gender: args.gender || 'female',
+        tone: chosen.tone,
+        mode: 'sentence'
+      },
+      recommendedCues: { hook: 'boomDeep', diagramStep: 'glassPing', metric: 'chimeArp', transition: chosen.sfx.transSfx }
+    };
+  }
+  if (name === 'design_vfx_and_background_plan') {
+    const style = args.style || 'apple_keynote';
+    const aspect = args.aspect || '16:9';
+    const plans = {
+      apple_keynote: { bgStyle: 'aurora', mood: 'focus', preset: 'saas', accentColor: '#38bdf8', three3d: { enabled: true, scene: 'dataCubes', opacity: 0.45 }, cinemaPolish: true },
+      cyber_tech: { bgStyle: 'cybergrid', mood: 'calm', preset: 'cyber', accentColor: '#22d3ee', three3d: { enabled: true, scene: 'networkGlobe', opacity: 0.55 }, cinemaPolish: true },
+      focus_clean: { bgStyle: 'minimalDark', mood: 'focus', preset: 'saas', accentColor: '#6366f1', three3d: { enabled: false }, cinemaPolish: true },
+      viral_kinetic: { bgStyle: 'constellation', mood: 'calm', preset: 'neon', accentColor: '#f472b6', three3d: { enabled: true, scene: 'neuralNet3d', opacity: 0.5 }, cinemaPolish: true },
+      editorial_daylight: { bgStyle: 'paperLight', mood: 'focus', preset: 'minimal', accentColor: '#2563eb', three3d: { enabled: false }, cinemaPolish: false }
+    };
+    const p = plans[style] || plans.apple_keynote;
+    return {
+      topic: args.topic || 'Explainer',
+      aspect,
+      style,
+      vfx: makeVfx(p.mood),
+      studioPro: {
+        bgStyle: p.bgStyle,
+        diagramPackets: true,
+        progressBar: true,
+        chapterPill: true,
+        cinemaPolish: p.cinemaPolish
+      },
+      preset: p.preset,
+      accentColor: p.accentColor,
+      three3d: p.three3d,
+      antiDistractionGuarantee: 'Shake, booming circles, and heavy blur are disabled on diagram scenes for razor-sharp readability.'
+    };
+  }
+  if (name === 'design_diagram_and_image_board') {
+    const topic = args.topic || 'System Flow';
+    const aspect = args.aspect || '16:9';
+    const layout = args.layout || (aspect === '9:16' ? 'stack' : 'flow');
+    const defaultSteps = ['1. Input / Trigger', '2. Core Engine', '3. Processing & Logic', '4. Verified Output'];
+    const rawSteps = (Array.isArray(args.steps) && args.steps.length >= 2) ? args.steps.slice(0, 7) : defaultSteps;
+    const icons = ['🚀', '⚙️', '🧠', '⚡', '🔒', '📊', '✅'];
+    const colors = ['#38bdf8', '#818cf8', '#34d399', '#f59e0b', '#ec4899', '#22d3ee', '#a78bfa'];
+    const nodes = rawSteps.map((label, idx) => ({
+      id: `n${idx + 1}`,
+      label: String(label),
+      sub: `Step ${idx + 1} of ${rawSteps.length}`,
+      icon: icons[idx % icons.length],
+      color: colors[idx % colors.length],
+      imageUrl: '',
+      ...(args.includeImagePrompts !== false ? { suggestedImagePrompt: `Clean isometric 3D minimal dark-glass icon representing "${label}" for "${topic}", studio rim lighting, transparent or dark navy background, no text` } : {})
+    }));
+    const connections = [];
+    for (let i = 0; i < nodes.length - 1; i++) {
+      connections.push({ fromId: nodes[i].id, toId: nodes[i + 1].id, color: colors[i % colors.length], label: `Step ${i + 1} → ${i + 2}` });
+    }
+    return {
+      topic,
+      aspect,
+      diagramBoard: {
+        layout,
+        autoConnect: true,
+        revealStepByStep: true,
+        nodes,
+        connections
+      },
+      uploadTip: 'Users can click 🖼 +Image in Explainer Studio to drop custom artwork into any node and connect them with 🔗 Connect animated arrows.'
+    };
+  }
   if (name === 'generate_voiceover_script') {
     const topic = args.topic || 'Your Topic';
     const accent = args.accent || 'en-IN';
@@ -738,7 +931,7 @@ async function handleJsonRpc(msg) {
         result: {
           protocolVersion: params?.protocolVersion || '2025-03-26',
           capabilities: { tools: {} },
-          serverInfo: { name: 'explainer-studio-remote-mcp', version: '3.5.0' }
+          serverInfo: { name: 'explainer-studio-remote-mcp', version: '4.0.0' }
         }
       };
     }
@@ -765,7 +958,7 @@ export default {
     if (request.method === 'GET') {
       return new Response(JSON.stringify({
         name: 'explainer-studio-remote-mcp',
-        version: '3.5.0',
+        version: '4.0.0',
         status: 'online',
         mcpEndpoint: `${url.origin}/mcp`,
         studioUrl: STUDIO_URL,

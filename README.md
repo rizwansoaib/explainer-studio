@@ -397,9 +397,9 @@ Then add to your MCP client config:
 
 ---
 
-## 🛠️ Remote MCP Tool Reference (v3.5)
+## 🛠️ Remote MCP Tool Reference (v4.0 — 11 Specialist Skills)
 
-The Cloudflare Worker MCP server exposes **7 specialized tools** designed to guarantee billion-dollar studio-grade videos on **any** topic:
+The Cloudflare Worker MCP server exposes **11 specialized AI director & skill tools** covering scriptwriting, active tags, SFX, VFX, backgrounds, diagrams/images, voiceover, and 1-click studio polish:
 
 | Tool Name | Purpose | Key Capabilities |
 | :--- | :--- | :--- |
@@ -410,6 +410,10 @@ The Cloudflare Worker MCP server exposes **7 specialized tools** designed to gua
 | **`encode_project_to_url`** | Instant Delivery | Gzip-compresses the validated JSON into a 1-click `https://rizwansoaib.github.io/explainer-studio/#project=gz:...` link. |
 | **`generate_voiceover_script`** | Voiceover Pacing | Generates timing-calibrated narration scripts with accent (`en-IN`, `en-US`, `en-GB`, `en-AU`, `hi-IN`), gender (`male`/`female`), and tone presets. |
 | **`upgrade_project_to_studio_grade`** | 1-Click Cinema Polish | Elevates any project JSON with animated `aurora`/`cybergrid` backgrounds, glowing diagram data packets, chapter pills, progress bar, Focus Mode, and AI voiceover. |
+| **`write_tagged_explainer_script`** | Scriptwriter Skill | Writes high-retention multi-scene scripts pre-annotated with active inline tags (`[hook]`, `[badge]`, `[neon]`, `[gold]`, `[focus]`, `[proof]`, `[ai]`, `[code]`). |
+| **`design_sfx_audio_plan`** | SFX & Audio Skill | Designs synchronized SFX cues, ambient bed, and AI Voiceover preset (India/USA/UK/AU/Hindi, Male/Female, Tone). |
+| **`design_vfx_and_background_plan`** | VFX & Background Skill | Selects optimal animated studio background, Focus Mode VFX, Three.js 3D scene, and broadcast HUD with zero distractions. |
+| **`design_diagram_and_image_board`** | Diagram & Image Skill | Generates complete `diagramBoard` JSON with nodes, icons, `imageUrl` slots + AI image prompts, animated `fromId → toId` arrows, and 9:16 safe-zone layout. |
 
 ---
 

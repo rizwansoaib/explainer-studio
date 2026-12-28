@@ -900,6 +900,211 @@
     .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
     .stage-area { min-height: 340px; padding: 14px; }
   }
+
+  /* ================= MOBILE_GESTURE_DEV_V4_MARKER CSS ================= */
+  .mobile-bottom-nav {
+    display: none;
+  }
+  .gesture-hud {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.92);
+    background: rgba(15, 23, 42, 0.86);
+    color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 40;
+    backdrop-filter: blur(8px);
+    white-space: nowrap;
+  }
+  .gesture-hud.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .dev-footer-pill {
+    font-size: 11px;
+    color: var(--text-muted, #94a3b8);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.04);
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .dev-footer-pill:hover {
+    border-color: rgba(56, 189, 248, 0.6);
+    color: #f8fafc;
+  }
+
+  @media (max-width: 900px) {
+    html, body {
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    }
+    .app {
+      height: auto;
+      min-height: 100dvh;
+      overflow: visible;
+    }
+    .header {
+      flex-wrap: wrap;
+      gap: 8px;
+      height: auto;
+      padding: 10px 12px;
+    }
+    .header-center {
+      order: 3;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .header-actions {
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .header-actions .btn {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 12px;
+      touch-action: manipulation;
+    }
+    .main-grid {
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+    }
+    /* Put live video stage FIRST on mobile and keep it crisp & accessible */
+    .stage-area {
+      order: -1;
+      min-height: 260px;
+      padding: 10px 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .stage-wrap, #canvasWrap {
+      max-width: 100% !important;
+      max-height: 46dvh !important;
+      touch-action: pan-y;
+    }
+    .stage-wrap.diagram-touch-lock, #canvasWrap.diagram-touch-lock {
+      touch-action: none;
+    }
+    .controls-bar, .playback-bar, .transport {
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 6px !important;
+      padding: 8px 6px !important;
+    }
+    .controls-bar::-webkit-scrollbar, .playback-bar::-webkit-scrollbar, .transport::-webkit-scrollbar {
+      display: none;
+    }
+    .controls-bar .btn, .playback-bar .btn, .transport .btn {
+      flex: 0 0 auto;
+      min-height: 38px;
+      touch-action: manipulation;
+    }
+    .sidebar {
+      width: 100% !important;
+      max-width: 100% !important;
+      border-right: none;
+      border-bottom: none;
+      height: auto !important;
+      overflow: visible !important;
+    }
+    .sidebar-scroll {
+      max-height: none !important;
+      overflow: visible !important;
+      padding-bottom: 24px;
+    }
+    .nav-tabs {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--bg-panel, #0f172a);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .nav-tab {
+      min-height: 42px;
+      flex: 1 0 auto;
+      font-size: 13px;
+      touch-action: manipulation;
+    }
+    /* Prevent iOS Safari zoom on input focus */
+    input[type="text"], input[type="number"], textarea, select {
+      font-size: 16px !important;
+    }
+    /* Bottom-sheet style modals on phones */
+    .modal-backdrop {
+      align-items: flex-end !important;
+      padding: 0 !important;
+    }
+    .modal {
+      width: 100% !important;
+      max-width: 100% !important;
+      max-height: 88dvh !important;
+      border-radius: 18px 18px 0 0 !important;
+      margin: 0 !important;
+      padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    /* Native-feel Mobile Bottom Tab Bar */
+    .mobile-bottom-nav {
+      display: flex;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 180;
+      background: rgba(11, 15, 25, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+      justify-content: space-around;
+      gap: 4px;
+    }
+    .mobile-bottom-nav button {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 6px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+      min-height: 46px;
+    }
+    .mobile-bottom-nav button span.m-ico {
+      font-size: 17px;
+      line-height: 1;
+    }
+    .mobile-bottom-nav button.active {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -922,6 +1127,7 @@
 
     <div class="header-actions">
       <button class="btn sm cinema-btn" id="cinemaModeBtn" title="Toggle Immersive Cinema Theater Mode (Shortcut: F)">🎬 Cinema</button>
+      <button class="btn sm dev-footer-pill" id="openDevInfoBtn" title="Developer Info — Made with Love in India">🇮🇳 Dev</button>
       <button class="btn sm" id="jsonBtn">{} JSON</button>
       <button class="btn sm" id="pngBtn">Save PNG</button>
       <button class="btn primary" id="openExportBtn">Export HD Video</button>
@@ -2898,6 +3104,55 @@
     </main>
   </div>
 </div>
+
+<!-- DEVELOPER INFO MODAL -->
+<div class="modal-backdrop" id="devInfoModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-head">
+      <span>👨‍💻 Developer Info — Explainer Studio</span>
+      <button class="btn sm" id="closeDevInfoBtn">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="text-align:center;padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(99,102,241,0.16),rgba(56,189,248,0.12));border:1px solid rgba(99,102,241,0.35);">
+        <div style="font-size:28px;margin-bottom:4px;">🎬</div>
+        <div style="font-size:18px;font-weight:800;">Explainer Studio v4.0</div>
+        <div style="font-size:12.5px;opacity:0.85;margin-top:4px;">Made with ❤️ in <strong>India 🇮🇳</strong> by <strong>Rizwan Soaib</strong> (<code>@rizwansoaib</code>)</div>
+        <div style="font-size:11.5px;opacity:0.75;margin-top:6px;">100% Free · Zero Backend · Zero Watermarks · 4K 60FPS · Mobile Touch Ready</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <a class="btn sm soft" href="https://github.com/rizwansoaib" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">👤 GitHub Profile</a>
+        <a class="btn sm soft" href="https://github.com/rizwansoaib/explainer-studio" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">⭐ Star Repo</a>
+        <a class="btn sm soft" href="https://rizwansoaib.github.io/explainer-studio/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">🚀 Live Studio</a>
+        <a class="btn sm soft" href="https://explainer-studio.rizwansoaib.workers.dev/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">⚡ MCP Status</a>
+      </div>
+
+      <div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(0,0,0,0.22);">
+        <div style="font-size:11px;opacity:0.75;margin-bottom:6px;">Remote Gemini MCP Server URL</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="text" id="devMcpUrlInput" readonly value="https://explainer-studio.rizwansoaib.workers.dev/mcp" style="flex:1;font-size:12px !important;padding:6px 8px;" />
+          <button class="btn sm primary" id="copyDevMcpBtn" type="button">Copy</button>
+        </div>
+      </div>
+
+      <div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(56,189,248,0.25);background:rgba(56,189,248,0.06);font-size:11.5px;line-height:1.5;">
+        <strong>📱 Mobile Touch Gestures:</strong><br/>
+        • <strong>Tap Video</strong>: Play / Pause &nbsp;• <strong>Double-Tap Left/Right</strong>: Seek -2s / +2s<br/>
+        • <strong>Swipe Left/Right</strong>: Next / Previous Scene &nbsp;• <strong>Pinch</strong>: Zoom Preview
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM NAVIGATION BAR -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile Studio Navigation">
+  <button type="button" data-mnav="stage" class="active"><span class="m-ico">🎬</span>Stage</button>
+  <button type="button" data-mnav="script"><span class="m-ico">✍️</span>Script</button>
+  <button type="button" data-mnav="style"><span class="m-ico">🎨</span>Style</button>
+  <button type="button" data-mnav="diagram"><span class="m-ico">📊</span>Diagram</button>
+  <button type="button" data-mnav="pro"><span class="m-ico">💎</span>Pro</button>
+  <button type="button" data-mnav="dev"><span class="m-ico">🇮🇳</span>Dev</button>
+</nav>
 
 <!-- STUDIO PRO V4 MODAL (VOICEOVER + BACKGROUNDS + DIAGRAM PACKETS + BROADCAST HUD) -->
 <div class="modal-backdrop" id="studioProModal">
@@ -15381,6 +15636,171 @@
     syncStudioProUI();
   })();
   // ================= END STUDIO_PRO_V4_MARKER =================
+
+
+  // ================= MOBILE_GESTURE_DEV_V4_MARKER JS =================
+  (function initDevInfoAndMobileUX() {
+    // 1. Developer Info Modal
+    const devModal = document.getElementById('devInfoModal');
+    const openDevBtn = document.getElementById('openDevInfoBtn');
+    const closeDevBtn = document.getElementById('closeDevInfoBtn');
+    const copyMcpBtn = document.getElementById('copyDevMcpBtn');
+    const mcpInput = document.getElementById('devMcpUrlInput');
+    if (openDevBtn && devModal) openDevBtn.addEventListener('click', () => devModal.classList.add('open'));
+    if (closeDevBtn && devModal) closeDevBtn.addEventListener('click', () => devModal.classList.remove('open'));
+    if (devModal) devModal.addEventListener('click', (e) => { if (e.target === devModal) devModal.classList.remove('open'); });
+    if (copyMcpBtn && mcpInput) {
+      copyMcpBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(mcpInput.value);
+          toast('✅ Copied MCP URL!');
+        } catch (_) {
+          mcpInput.select();
+          document.execCommand('copy');
+          toast('✅ Copied MCP URL!');
+        }
+      });
+    }
+
+    // 2. Mobile Bottom Navigation Bar
+    const mNav = document.getElementById('mobileBottomNav');
+    if (mNav) {
+      const mBtns = Array.from(mNav.querySelectorAll('button[data-mnav]'));
+      const setActiveM = (k) => mBtns.forEach(b => b.classList.toggle('active', b.dataset.mnav === k));
+      mBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.mnav;
+          if (target === 'pro') {
+            const spm = document.getElementById('studioProModal');
+            if (spm) { if (typeof syncStudioProUI === 'function') syncStudioProUI(); spm.classList.add('open'); }
+            return;
+          }
+          if (target === 'dev') {
+            if (devModal) devModal.classList.add('open');
+            return;
+          }
+          setActiveM(target);
+          if (target === 'stage') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+          const tabBtn = document.querySelector(`.nav-tab[data-pane="${target}"]`);
+          if (tabBtn) tabBtn.click();
+          const sb = document.querySelector('.sidebar');
+          if (sb) sb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
+
+    // 3. Touch Gestures on Canvas Stage (Tap Play/Pause, Double-Tap Seek -2s/+2s, Swipe Scene, Pinch Zoom)
+    const wrap = document.getElementById('canvasWrap');
+    if (!wrap) return;
+    const hud = document.createElement('div');
+    hud.className = 'gesture-hud';
+    wrap.style.position = wrap.style.position || 'relative';
+    wrap.appendChild(hud);
+    let hudTimer = null;
+    function showGestureHud(msg) {
+      hud.textContent = msg;
+      hud.classList.add('show');
+      clearTimeout(hudTimer);
+      hudTimer = setTimeout(() => hud.classList.remove('show'), 750);
+    }
+
+    let touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+    let lastTapTime = 0, lastTapX = 0, singleTapTimer = null;
+    let pinchStartDist = 0, previewZoom = 1;
+
+    wrap.addEventListener('touchstart', (e) => {
+      // If user is actively live-editing a diagram node, let diagram pointer handler take control
+      if (state.diagram && state.diagram.enabled && state.diagram.selectedItemId) {
+        wrap.classList.add('diagram-touch-lock');
+        return;
+      }
+      wrap.classList.remove('diagram-touch-lock');
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinchStartDist = Math.hypot(dx, dy);
+        return;
+      }
+      if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = Date.now();
+      }
+    }, { passive: true });
+
+    wrap.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        previewZoom = Math.max(1, Math.min(2.2, previewZoom * (dist / pinchStartDist)));
+        pinchStartDist = dist;
+        const cvs = wrap.querySelector('canvas');
+        if (cvs) cvs.style.transform = previewZoom > 1.03 ? `scale(${previewZoom.toFixed(2)})` : '';
+        showGestureHud(`🔍 ${Math.round(previewZoom * 100)}%`);
+      }
+    }, { passive: true });
+
+    wrap.addEventListener('touchend', (e) => {
+      if (e.touches.length < 2) pinchStartDist = 0;
+      if (e.changedTouches.length !== 1) return;
+      if (state.diagram && state.diagram.enabled && state.diagram.selectedItemId) return;
+
+      const endX = e.changedTouches[0].clientX;
+      const endY = e.changedTouches[0].clientY;
+      const dx = endX - touchStartX;
+      const dy = endY - touchStartY;
+      const dt = Date.now() - touchStartTime;
+
+      // Horizontal Swipe -> Switch Scene
+      if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 450) {
+        clearTimeout(singleTapTimer);
+        if (Array.isArray(scenes) && scenes.length > 1) {
+          const nextIdx = dx < 0 ? (activeSceneIdx + 1) % scenes.length : (activeSceneIdx - 1 + scenes.length) % scenes.length;
+          setPlaying(false);
+          switchScene(nextIdx, false);
+          showGestureHud(dx < 0 ? `⏭ ${scenes[nextIdx].name}` : `⏮ ${scenes[nextIdx].name}`);
+        } else {
+          showGestureHud(dx < 0 ? '⏩ +2s' : '⏪ -2s');
+          seekTo(Math.max(0, Math.min(state.playback.duration || 5, (state.playback.time || 0) + (dx < 0 ? 2 : -2))));
+        }
+        return;
+      }
+
+      // Tap / Double-Tap
+      if (Math.abs(dx) < 18 && Math.abs(dy) < 18 && dt < 320) {
+        const now = Date.now();
+        const rect = wrap.getBoundingClientRect();
+        const relX = (endX - rect.left) / Math.max(1, rect.width);
+        if (now - lastTapTime < 280 && Math.abs(endX - lastTapX) < 80) {
+          clearTimeout(singleTapTimer);
+          lastTapTime = 0;
+          if (previewZoom > 1.05) {
+            previewZoom = 1;
+            const cvs = wrap.querySelector('canvas');
+            if (cvs) cvs.style.transform = '';
+            showGestureHud('🔍 Reset 100%');
+          } else {
+            const delta = relX < 0.5 ? -2 : 2;
+            const nextT = Math.max(0, Math.min(state.playback.duration || 5, (state.playback.time || 0) + delta));
+            seekTo(nextT);
+            showGestureHud(delta < 0 ? '⏪ -2s' : '⏩ +2s');
+          }
+        } else {
+          lastTapTime = now;
+          lastTapX = endX;
+          singleTapTimer = setTimeout(() => {
+            setPlaying(!state.playback.playing);
+            showGestureHud(state.playback.playing ? '▶ Playing' : '❚❚ Paused');
+          }, 240);
+        }
+      }
+    }, { passive: true });
+  })();
+  // ================= END MOBILE_GESTURE_DEV_V4_MARKER =================
 
   requestAnimationFrame(tick);
   }
