@@ -12042,12 +12042,12 @@
     if (state.playback.playing) {
       if (activeSentence && !state.playback.triggeredSentences.has(activeSentence.idx)) {
         state.playback.triggeredSentences.add(activeSentence.idx);
-        if (typeof studioVoiceover !== 'undefined') studioVoiceover.onSentence(activeSentence);
+        if (typeof studioVoiceover !== 'undefined' && studioVoiceover) studioVoiceover.onSentence(activeSentence);
         if (state.sfx.allSfxEnabled !== false && state.sfx.enabled && state.sfx.transSfxEnabled !== false && activeSentence.idx > 0) audio.play(state.sfx.transSfx, state.sfx.pitchRand, 0.55);
       }
       if (activeToken && !state.playback.triggeredTokens.has(activeToken.id)) {
         state.playback.triggeredTokens.add(activeToken.id);
-        if (typeof studioVoiceover !== 'undefined') studioVoiceover.onToken(activeToken);
+        if (typeof studioVoiceover !== 'undefined' && studioVoiceover) studioVoiceover.onToken(activeToken);
         const isEmph = activeToken.tag !== 'normal' && !['underline', 'color', 'ghost', 'whisper', 'secret', 'blur', 'chalk', 'quote'].includes(activeToken.tag);
         if (!stopShake) {
           if ((activeToken.override && activeToken.override.shake) || ['slam', 'shake', 'stamp', 'fire', 'shock', 'hook', 'command', 'urgent'].includes(activeToken.tag)) shakeTrauma = Math.min(1, shakeTrauma + 0.95);
@@ -15133,7 +15133,7 @@
   }
 
   function setPlaying(play) {
-    if (!play && typeof studioVoiceover !== 'undefined') studioVoiceover.stop();
+    if (!play && typeof studioVoiceover !== 'undefined' && studioVoiceover) studioVoiceover.stop();
     state.playback.playing = play;
     document.getElementById('playBtn').textContent = play ? '❚❚' : '▶';
     if (play) {
@@ -15205,602 +15205,7 @@
     }
 
   
-  // ================= STUDIO_PRO_V4_MARKER: VOICEOVER + BACKGROUNDS + PACKETS + BROADCAST HUD =================
-  state.studioPro = state.studioPro || {
-    bgStyle: 'default',
-    diagramPackets: true,
-    progressBar: true,
-    chapterPill: true,
-    cinemaPolish: true,
-    voice: {
-      enabled: false,
-      accent: 'en-IN',
-      gender: 'female',
-      tone: 'narrator',
-      mode: 'sentence',
-      rate: 1.0,
-      pitch: 1.0
-    }
-  };
 
-  const STUDIO_TONE_PRESETS = {
-    narrator: { rate: 1.0, pitch: 1.0 },
-    energetic: { rate: 1.18, pitch: 1.08 },
-    documentary: { rate: 0.90, pitch: 0.84 },
-    teacher: { rate: 0.96, pitch: 1.04 },
-    news: { rate: 1.08, pitch: 0.96 }
-  };
-
-  const FEMALE_VOICE_HINTS = ['neerja', 'veena', 'heera', 'samantha', 'victoria', 'karen', 'moira', 'tessa', 'fiona', 'kate', 'serena', 'susan', 'zira', 'aria', 'jenny', 'sonia', 'libby', 'female', 'woman', 'swara', 'lekha', 'aditi', 'raveena'];
-  const MALE_VOICE_HINTS = ['prabhat', 'rishi', 'daniel', 'alex', 'fred', 'oliver', 'arthur', 'david', 'mark', 'guy', 'ryan', 'george', 'james', 'male', 'man', 'madhur', 'hemant', 'ravish'];
-
-  const studioVoiceover = (() => {
-    let voices = [];
-    let lastSpokenSentenceIdx = -1;
-    let lastSpokenTokenId = null;
-
-    function loadVoices() {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
-      voices = window.speechSynthesis.getVoices() || [];
-      updateVoiceLabel();
-      return voices;
-    }
-
-    function pickBestVoice() {
-      if (!voices.length) loadVoices();
-      if (!voices.length) return null;
-      const cfg = state.studioPro.voice;
-      const targetLang = (cfg.accent || 'en-IN').toLowerCase();
-      const targetGender = (cfg.gender || 'female').toLowerCase();
-
-      let pool = voices;
-      if (targetLang !== 'auto') {
-        const exact = voices.filter(v => (v.lang || '').toLowerCase() === targetLang);
-        const prefix = voices.filter(v => (v.lang || '').toLowerCase().startsWith(targetLang.split('-')[0]));
-        pool = exact.length ? exact : (prefix.length ? prefix : voices);
-      }
-
-      if (targetGender === 'female' || targetGender === 'male') {
-        const hints = targetGender === 'female' ? FEMALE_VOICE_HINTS : MALE_VOICE_HINTS;
-        const genderMatches = pool.filter(v => {
-          const n = (v.name || '').toLowerCase();
-          return hints.some(h => n.includes(h));
-        });
-        if (genderMatches.length) return genderMatches[0];
-      }
-      return pool[0] || voices[0];
-    }
-
-    function updateVoiceLabel() {
-      const el = document.getElementById('spVoiceMatchedLabel');
-      if (!el) return;
-      const v = pickBestVoice();
-      if (!('speechSynthesis' in window)) {
-        el.textContent = 'Web Speech API not supported in this browser.';
-        return;
-      }
-      el.textContent = v ? `Matched Voice: ${v.name} (${v.lang})` : 'Waiting for system voices...';
-    }
-
-    function cleanSpokenText(raw) {
-      return String(raw || '')
-        .replace(/\[[^\]]+\]/g, '')
-        .replace(/[#*_`~]/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function speakText(text, interrupt = true) {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-      const clean = cleanSpokenText(text);
-      if (!clean) return;
-      const cfg = state.studioPro.voice;
-      if (interrupt) window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(clean);
-      const chosen = pickBestVoice();
-      if (chosen) {
-        utter.voice = chosen;
-        utter.lang = chosen.lang;
-      } else if (cfg.accent && cfg.accent !== 'auto') {
-        utter.lang = cfg.accent;
-      }
-      let basePitch = Number(cfg.pitch) || 1.0;
-      if (chosen) {
-        const n = (chosen.name || '').toLowerCase();
-        const looksFemale = FEMALE_VOICE_HINTS.some(h => n.includes(h));
-        const looksMale = MALE_VOICE_HINTS.some(h => n.includes(h));
-        if (cfg.gender === 'male' && looksFemale && !looksMale) basePitch = Math.max(0.72, basePitch - 0.16);
-        if (cfg.gender === 'female' && looksMale && !looksFemale) basePitch = Math.min(1.32, basePitch + 0.14);
-      }
-      utter.rate = Math.max(0.65, Math.min(1.8, (Number(cfg.rate) || 1.0) * (state.playback.speed || 1)));
-      utter.pitch = Math.max(0.65, Math.min(1.45, basePitch));
-      utter.volume = state.sfx && state.sfx.muted ? 0 : 1;
-      try { window.speechSynthesis.speak(utter); } catch (_) {}
-    }
-
-    function onSentence(sent) {
-      if (!state.studioPro.voice.enabled || !sent) return;
-      if (state.studioPro.voice.mode !== 'sentence') return;
-      if (sent.idx === lastSpokenSentenceIdx) return;
-      lastSpokenSentenceIdx = sent.idx;
-      const text = sent.rawText || sent.text || state.tokens.filter(t => t.sIdx === sent.idx).map(t => t.text).join(' ');
-      speakText(text, true);
-    }
-
-    function onToken(tok) {
-      if (!state.studioPro.voice.enabled || !tok) return;
-      if (state.studioPro.voice.mode !== 'word') return;
-      if (tok.id === lastSpokenTokenId) return;
-      lastSpokenTokenId = tok.id;
-      speakText(tok.text, true);
-    }
-
-    function stop() {
-      lastSpokenSentenceIdx = -1;
-      lastSpokenTokenId = null;
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch (_) {}
-      }
-    }
-
-    function testSample() {
-      const acc = state.studioPro.voice.accent;
-      const samples = {
-        'en-IN': 'Welcome to Explainer Studio. Let us break down this architecture step by step with crystal-clear clarity.',
-        'hi-IN': 'Explainer Studio mein aapka swagat hai. Aaiye is concept ko step by step samajhte hain.',
-        'en-GB': 'Welcome to Explainer Studio. Here is how modern systems scale cleanly in under sixty seconds.',
-        'en-AU': 'Welcome to Explainer Studio. Watch how every piece of this workflow connects in real time.',
-        'en-US': 'Welcome to Explainer Studio. Let us turn complex ideas into studio-grade visual explanations.'
-      };
-      speakText(samples[acc] || samples['en-US'], true);
-    }
-
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      loadVoices();
-      window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
-
-    return { onSentence, onToken, stop, testSample, updateVoiceLabel, speakText };
-  })();
-
-  function drawStudioProBackground(c, W, H, t, scale, energy) {
-    const style = (state.studioPro && state.studioPro.bgStyle) || 'default';
-    if (style === 'default' || (state.vfx && state.vfx.bgMode === 'transparent')) return;
-    c.save();
-    if (style === 'aurora') {
-      const g = c.createLinearGradient(0, 0, W, H);
-      g.addColorStop(0, '#070b18');
-      g.addColorStop(0.5, '#0c1228');
-      g.addColorStop(1, '#090d1c');
-      c.fillStyle = g;
-      c.fillRect(0, 0, W, H);
-      const orbs = [
-        { x: W * (0.24 + 0.08 * Math.sin(t * 0.45)), y: H * (0.28 + 0.06 * Math.cos(t * 0.35)), r: Math.max(W, H) * 0.44, col: 'rgba(99, 102, 241, 0.26)' },
-        { x: W * (0.78 + 0.07 * Math.cos(t * 0.4)), y: H * (0.34 + 0.08 * Math.sin(t * 0.32)), r: Math.max(W, H) * 0.40, col: 'rgba(56, 189, 248, 0.22)' },
-        { x: W * (0.52 + 0.09 * Math.sin(t * 0.28 + 1.5)), y: H * (0.76 + 0.05 * Math.cos(t * 0.38)), r: Math.max(W, H) * 0.42, col: 'rgba(236, 72, 153, 0.16)' }
-      ];
-      orbs.forEach(o => {
-        const rg = c.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
-        rg.addColorStop(0, o.col);
-        rg.addColorStop(1, 'rgba(0,0,0,0)');
-        c.fillStyle = rg;
-        c.fillRect(0, 0, W, H);
-      });
-    } else if (style === 'cybergrid') {
-      c.fillStyle = '#050814';
-      c.fillRect(0, 0, W, H);
-      const horizonY = H * 0.56;
-      const glow = c.createRadialGradient(W * 0.5, horizonY, 0, W * 0.5, horizonY, W * 0.65);
-      glow.addColorStop(0, 'rgba(56, 189, 248, 0.20)');
-      glow.addColorStop(1, 'rgba(5, 8, 20, 0)');
-      c.fillStyle = glow;
-      c.fillRect(0, 0, W, H);
-      c.strokeStyle = 'rgba(56, 189, 248, 0.14)';
-      c.lineWidth = Math.max(1, 1.1 * scale);
-      for (let i = -10; i <= 10; i++) {
-        c.beginPath();
-        c.moveTo(W * 0.5 + i * W * 0.045, horizonY);
-        c.lineTo(W * 0.5 + i * W * 0.22, H);
-        c.stroke();
-      }
-      const shift = (t * 0.35) % 1;
-      for (let j = 0; j < 10; j++) {
-        const p = Math.pow((j + shift) / 10, 1.85);
-        const y = horizonY + p * (H - horizonY);
-        c.beginPath();
-        c.moveTo(0, y);
-        c.lineTo(W, y);
-        c.stroke();
-      }
-    } else if (style === 'studioLight') {
-      c.fillStyle = '#0b1020';
-      c.fillRect(0, 0, W, H);
-      const key = c.createRadialGradient(W * 0.5, H * 0.16, 0, W * 0.5, H * 0.35, Math.max(W, H) * 0.72);
-      key.addColorStop(0, 'rgba(148, 163, 184, 0.16)');
-      key.addColorStop(0.55, 'rgba(30, 41, 59, 0.08)');
-      key.addColorStop(1, 'rgba(2, 6, 23, 0.5)');
-      c.fillStyle = key;
-      c.fillRect(0, 0, W, H);
-      c.strokeStyle = 'rgba(255, 255, 255, 0.035)';
-      c.lineWidth = 1;
-      const step = Math.round(48 * scale);
-      for (let x = 0; x < W; x += step) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
-      for (let y = 0; y < H; y += step) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
-    } else if (style === 'constellation') {
-      c.fillStyle = '#070b16';
-      c.fillRect(0, 0, W, H);
-      const pts = [];
-      for (let k = 0; k < 24; k++) {
-        const px = ((k * 173.3) % 100) / 100 * W + Math.sin(t * 0.4 + k) * 26 * scale;
-        const py = ((k * 97.7) % 100) / 100 * H + Math.cos(t * 0.35 + k * 1.3) * 22 * scale;
-        pts.push({ x: px, y: py });
-      }
-      c.strokeStyle = 'rgba(99, 102, 241, 0.15)';
-      c.lineWidth = 1 * scale;
-      const maxD = 220 * scale;
-      for (let a = 0; a < pts.length; a++) {
-        for (let b = a + 1; b < pts.length; b++) {
-          const dx = pts[a].x - pts[b].x, dy = pts[a].y - pts[b].y;
-          if (dx * dx + dy * dy < maxD * maxD) {
-            c.beginPath(); c.moveTo(pts[a].x, pts[a].y); c.lineTo(pts[b].x, pts[b].y); c.stroke();
-          }
-        }
-      }
-      c.fillStyle = 'rgba(129, 140, 248, 0.55)';
-      pts.forEach(p => { c.beginPath(); c.arc(p.x, p.y, 2.4 * scale, 0, Math.PI * 2); c.fill(); });
-    } else if (style === 'minimalDark') {
-      c.fillStyle = '#06080f';
-      c.fillRect(0, 0, W, H);
-    } else if (style === 'paperLight') {
-      c.fillStyle = '#f8f7f3';
-      c.fillRect(0, 0, W, H);
-      c.strokeStyle = 'rgba(15, 23, 42, 0.045)';
-      c.lineWidth = 1;
-      const step = Math.round(40 * scale);
-      for (let x = 0; x < W; x += step) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
-      for (let y = 0; y < H; y += step) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
-    }
-    c.restore();
-  }
-
-  function drawStudioProDiagramPackets(c, W, H, t, scale) {
-    if (!state.studioPro || !state.studioPro.diagramPackets) return;
-    if (!state.diagram || !state.diagram.enabled || !Array.isArray(state.diagram.items) || !state.diagram.items.length) return;
-    const byId = new Map();
-    state.diagram.items.forEach(it => { if (it && it.id) byId.set(it.id, it); });
-    const connectors = state.diagram.items.filter(it => it && (it.type === 'arrow' || it.type === 'line') && it.fromId && it.toId);
-    if (!connectors.length) return;
-    c.save();
-    connectors.forEach((edge, idx) => {
-      const a = byId.get(edge.fromId);
-      const b = byId.get(edge.toId);
-      if (!a || !b) return;
-      const ax = (a.x ?? 0.5) * W, ay = (a.y ?? 0.5) * H;
-      const bx = (b.x ?? 0.5) * W, by = (b.y ?? 0.5) * H;
-      const phase = ((t * 0.72) + idx * 0.23) % 1;
-      const px = ax + (bx - ax) * phase;
-      const py = ay + (by - ay) * phase;
-      const col = edge.color || '#38bdf8';
-      const rg = c.createRadialGradient(px, py, 0, px, py, 14 * scale);
-      rg.addColorStop(0, '#ffffff');
-      rg.addColorStop(0.35, col);
-      rg.addColorStop(1, 'rgba(56, 189, 248, 0)');
-      c.fillStyle = rg;
-      c.beginPath();
-      c.arc(px, py, 14 * scale, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = '#ffffff';
-      c.beginPath();
-      c.arc(px, py, 3.2 * scale, 0, Math.PI * 2);
-      c.fill();
-    });
-    c.restore();
-  }
-
-  function drawStudioProBroadcastHUD(c, W, H, t, scale, activeSentence, activeToken) {
-    const sp = state.studioPro;
-    if (!sp) return;
-    c.save();
-    if (sp.cinemaPolish && (!state.vfx || state.vfx.bgMode !== 'transparent') && sp.bgStyle !== 'paperLight') {
-      const vig = c.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.36, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
-      vig.addColorStop(0, 'rgba(0,0,0,0)');
-      vig.addColorStop(1, 'rgba(0,0,0,0.28)');
-      c.fillStyle = vig;
-      c.fillRect(0, 0, W, H);
-    }
-    if (sp.progressBar) {
-      const dur = Math.max(0.1, state.playback.duration || 5);
-      const frac = Math.max(0, Math.min(1, t / dur));
-      const barH = Math.max(3, Math.round(4 * scale));
-      c.fillStyle = 'rgba(255,255,255,0.12)';
-      c.fillRect(0, 0, W, barH);
-      const pg = c.createLinearGradient(0, 0, W * frac, 0);
-      pg.addColorStop(0, '#6366f1');
-      pg.addColorStop(0.5, '#38bdf8');
-      pg.addColorStop(1, '#34d399');
-      c.fillStyle = pg;
-      c.fillRect(0, 0, W * frac, barH);
-    }
-    if (sp.chapterPill && Array.isArray(scenes) && scenes.length > 0) {
-      const sc = scenes[activeSceneIdx] || { name: 'Scene 1' };
-      const label = `${String(activeSceneIdx + 1).padStart(2, '0')} / ${String(scenes.length).padStart(2, '0')}  ·  ${String(sc.name || 'EXPLAINER').toUpperCase()}`;
-      const isVert = state.aspect === '9:16';
-      const padX = Math.round((isVert ? 24 : 32) * scale);
-      const padY = Math.round((isVert ? 74 : 26) * scale);
-      const fs = Math.round(13 * scale);
-      c.font = `700 ${fs}px Inter, system-ui, sans-serif`;
-      const tw = c.measureText(label).width;
-      const pw = tw + 26 * scale;
-      const ph = 28 * scale;
-      c.fillStyle = sp.bgStyle === 'paperLight' ? 'rgba(15, 23, 42, 0.88)' : 'rgba(15, 23, 42, 0.72)';
-      c.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-      c.lineWidth = 1.2 * scale;
-      roundRect(c, padX, padY, pw, ph, ph / 2);
-      c.fill();
-      c.stroke();
-      c.fillStyle = '#38bdf8';
-      c.beginPath();
-      c.arc(padX + 12 * scale, padY + ph / 2, 3.5 * scale, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = '#f8fafc';
-      c.textAlign = 'left';
-      c.textBaseline = 'middle';
-      c.fillText(label, padX + 22 * scale, padY + ph / 2 + 0.5 * scale);
-    }
-    c.restore();
-  }
-
-  function syncStudioProUI() {
-    const sp = state.studioPro;
-    const vBtn = document.getElementById('previewVoiceBtn');
-    if (vBtn) {
-      vBtn.classList.toggle('active', !!sp.voice.enabled);
-      vBtn.textContent = sp.voice.enabled ? '🗣️ Voice On' : '🗣️ Voice Off';
-    }
-    const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
-    const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
-    setChk('spVoiceEnabled', sp.voice.enabled);
-    setVal('spVoiceAccent', sp.voice.accent);
-    setVal('spVoiceGender', sp.voice.gender);
-    setVal('spVoiceTone', sp.voice.tone);
-    setVal('spVoiceMode', sp.voice.mode);
-    setVal('spVoiceRate', sp.voice.rate);
-    setVal('spVoicePitch', sp.voice.pitch);
-    const rv = document.getElementById('spVoiceRateVal');
-    if (rv) rv.textContent = Number(sp.voice.rate).toFixed(2) + '×';
-    const pv = document.getElementById('spVoicePitchVal');
-    if (pv) pv.textContent = Number(sp.voice.pitch).toFixed(2);
-    setVal('spBgStyle', sp.bgStyle);
-    setChk('spDiagPackets', sp.diagramPackets);
-    setChk('spProgressBar', sp.progressBar);
-    setChk('spChapterPill', sp.chapterPill);
-    setChk('spCinemaPolish', sp.cinemaPolish);
-    studioVoiceover.updateVoiceLabel();
-  }
-
-  function applyStudioProFromProject(p) {
-    if (!p || typeof p !== 'object') return;
-    const spIn = p.studioPro || {};
-    const vIn = p.voiceover || p.audio || spIn.voice || {};
-    if (spIn.bgStyle) state.studioPro.bgStyle = spIn.bgStyle;
-    if (typeof spIn.diagramPackets === 'boolean') state.studioPro.diagramPackets = spIn.diagramPackets;
-    if (typeof spIn.progressBar === 'boolean') state.studioPro.progressBar = spIn.progressBar;
-    if (typeof spIn.chapterPill === 'boolean') state.studioPro.chapterPill = spIn.chapterPill;
-    if (typeof spIn.cinemaPolish === 'boolean') state.studioPro.cinemaPolish = spIn.cinemaPolish;
-    if (typeof vIn.enabled === 'boolean') state.studioPro.voice.enabled = vIn.enabled;
-    if (vIn.accent) state.studioPro.voice.accent = vIn.accent;
-    if (vIn.gender) state.studioPro.voice.gender = vIn.gender;
-    if (vIn.tone && STUDIO_TONE_PRESETS[vIn.tone]) {
-      state.studioPro.voice.tone = vIn.tone;
-      state.studioPro.voice.rate = vIn.rate || STUDIO_TONE_PRESETS[vIn.tone].rate;
-      state.studioPro.voice.pitch = vIn.pitch || STUDIO_TONE_PRESETS[vIn.tone].pitch;
-    }
-    if (vIn.mode) state.studioPro.voice.mode = vIn.mode;
-    syncStudioProUI();
-  }
-
-  (function bindStudioProEvents() {
-    const modal = document.getElementById('studioProModal');
-    const openBtn = document.getElementById('openStudioProBtn');
-    const closeBtn = document.getElementById('closeStudioProBtn');
-    const vBtn = document.getElementById('previewVoiceBtn');
-    if (openBtn && modal) openBtn.addEventListener('click', () => { syncStudioProUI(); modal.classList.add('open'); });
-    if (closeBtn && modal) closeBtn.addEventListener('click', () => modal.classList.remove('open'));
-    if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
-    if (vBtn) vBtn.addEventListener('click', () => {
-      state.studioPro.voice.enabled = !state.studioPro.voice.enabled;
-      if (!state.studioPro.voice.enabled) studioVoiceover.stop();
-      syncStudioProUI();
-      toast(state.studioPro.voice.enabled ? '🗣️ AI Voiceover Enabled' : '🔇 AI Voiceover Disabled');
-    });
-    const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
-    on('spVoiceEnabled', 'change', (e) => { state.studioPro.voice.enabled = e.target.checked; if (!e.target.checked) studioVoiceover.stop(); syncStudioProUI(); });
-    on('spVoiceAccent', 'change', (e) => { state.studioPro.voice.accent = e.target.value; studioVoiceover.updateVoiceLabel(); });
-    on('spVoiceGender', 'change', (e) => { state.studioPro.voice.gender = e.target.value; studioVoiceover.updateVoiceLabel(); });
-    on('spVoiceTone', 'change', (e) => {
-      state.studioPro.voice.tone = e.target.value;
-      const pr = STUDIO_TONE_PRESETS[e.target.value];
-      if (pr) { state.studioPro.voice.rate = pr.rate; state.studioPro.voice.pitch = pr.pitch; }
-      syncStudioProUI();
-    });
-    on('spVoiceMode', 'change', (e) => { state.studioPro.voice.mode = e.target.value; });
-    on('spVoiceRate', 'input', (e) => { state.studioPro.voice.rate = parseFloat(e.target.value); syncStudioProUI(); });
-    on('spVoicePitch', 'input', (e) => { state.studioPro.voice.pitch = parseFloat(e.target.value); syncStudioProUI(); });
-    on('spTestVoiceBtn', 'click', () => studioVoiceover.testSample());
-    on('spStopVoiceBtn', 'click', () => studioVoiceover.stop());
-    on('spBgStyle', 'change', (e) => { state.studioPro.bgStyle = e.target.value; });
-    on('spDiagPackets', 'change', (e) => { state.studioPro.diagramPackets = e.target.checked; });
-    on('spProgressBar', 'change', (e) => { state.studioPro.progressBar = e.target.checked; });
-    on('spChapterPill', 'change', (e) => { state.studioPro.chapterPill = e.target.checked; });
-    on('spCinemaPolish', 'change', (e) => { state.studioPro.cinemaPolish = e.target.checked; });
-    syncStudioProUI();
-  })();
-  // ================= END STUDIO_PRO_V4_MARKER =================
-
-
-  // ================= MOBILE_GESTURE_DEV_V4_MARKER JS =================
-  (function initDevInfoAndMobileUX() {
-    // 1. Developer Info Modal
-    const devModal = document.getElementById('devInfoModal');
-    const openDevBtn = document.getElementById('openDevInfoBtn');
-    const closeDevBtn = document.getElementById('closeDevInfoBtn');
-    const copyMcpBtn = document.getElementById('copyDevMcpBtn');
-    const mcpInput = document.getElementById('devMcpUrlInput');
-    if (openDevBtn && devModal) openDevBtn.addEventListener('click', () => devModal.classList.add('open'));
-    if (closeDevBtn && devModal) closeDevBtn.addEventListener('click', () => devModal.classList.remove('open'));
-    if (devModal) devModal.addEventListener('click', (e) => { if (e.target === devModal) devModal.classList.remove('open'); });
-    if (copyMcpBtn && mcpInput) {
-      copyMcpBtn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(mcpInput.value);
-          toast('✅ Copied MCP URL!');
-        } catch (_) {
-          mcpInput.select();
-          document.execCommand('copy');
-          toast('✅ Copied MCP URL!');
-        }
-      });
-    }
-
-    // 2. Mobile Bottom Navigation Bar
-    const mNav = document.getElementById('mobileBottomNav');
-    if (mNav) {
-      const mBtns = Array.from(mNav.querySelectorAll('button[data-mnav]'));
-      const setActiveM = (k) => mBtns.forEach(b => b.classList.toggle('active', b.dataset.mnav === k));
-      mBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          const target = btn.dataset.mnav;
-          if (target === 'pro') {
-            const spm = document.getElementById('studioProModal');
-            if (spm) { if (typeof syncStudioProUI === 'function') syncStudioProUI(); spm.classList.add('open'); }
-            return;
-          }
-          if (target === 'dev') {
-            if (devModal) devModal.classList.add('open');
-            return;
-          }
-          setActiveM(target);
-          if (target === 'stage') {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            return;
-          }
-          const tabBtn = document.querySelector(`.nav-tab[data-pane="${target}"]`);
-          if (tabBtn) tabBtn.click();
-          const sb = document.querySelector('.sidebar');
-          if (sb) sb.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      });
-    }
-
-    // 3. Touch Gestures on Canvas Stage (Tap Play/Pause, Double-Tap Seek -2s/+2s, Swipe Scene, Pinch Zoom)
-    const wrap = document.getElementById('canvasWrap');
-    if (!wrap) return;
-    const hud = document.createElement('div');
-    hud.className = 'gesture-hud';
-    wrap.style.position = wrap.style.position || 'relative';
-    wrap.appendChild(hud);
-    let hudTimer = null;
-    function showGestureHud(msg) {
-      hud.textContent = msg;
-      hud.classList.add('show');
-      clearTimeout(hudTimer);
-      hudTimer = setTimeout(() => hud.classList.remove('show'), 750);
-    }
-
-    let touchStartX = 0, touchStartY = 0, touchStartTime = 0;
-    let lastTapTime = 0, lastTapX = 0, singleTapTimer = null;
-    let pinchStartDist = 0, previewZoom = 1;
-
-    wrap.addEventListener('touchstart', (e) => {
-      // If user is actively live-editing a diagram node, let diagram pointer handler take control
-      if (state.diagram && state.diagram.enabled && state.diagram.selectedItemId) {
-        wrap.classList.add('diagram-touch-lock');
-        return;
-      }
-      wrap.classList.remove('diagram-touch-lock');
-      if (e.touches.length === 2) {
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
-        pinchStartDist = Math.hypot(dx, dy);
-        return;
-      }
-      if (e.touches.length === 1) {
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-        touchStartTime = Date.now();
-      }
-    }, { passive: true });
-
-    wrap.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 2 && pinchStartDist > 0) {
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
-        const dist = Math.hypot(dx, dy);
-        previewZoom = Math.max(1, Math.min(2.2, previewZoom * (dist / pinchStartDist)));
-        pinchStartDist = dist;
-        const cvs = wrap.querySelector('canvas');
-        if (cvs) cvs.style.transform = previewZoom > 1.03 ? `scale(${previewZoom.toFixed(2)})` : '';
-        showGestureHud(`🔍 ${Math.round(previewZoom * 100)}%`);
-      }
-    }, { passive: true });
-
-    wrap.addEventListener('touchend', (e) => {
-      if (e.touches.length < 2) pinchStartDist = 0;
-      if (e.changedTouches.length !== 1) return;
-      if (state.diagram && state.diagram.enabled && state.diagram.selectedItemId) return;
-
-      const endX = e.changedTouches[0].clientX;
-      const endY = e.changedTouches[0].clientY;
-      const dx = endX - touchStartX;
-      const dy = endY - touchStartY;
-      const dt = Date.now() - touchStartTime;
-
-      // Horizontal Swipe -> Switch Scene
-      if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 450) {
-        clearTimeout(singleTapTimer);
-        if (Array.isArray(scenes) && scenes.length > 1) {
-          const nextIdx = dx < 0 ? (activeSceneIdx + 1) % scenes.length : (activeSceneIdx - 1 + scenes.length) % scenes.length;
-          setPlaying(false);
-          switchScene(nextIdx, false);
-          showGestureHud(dx < 0 ? `⏭ ${scenes[nextIdx].name}` : `⏮ ${scenes[nextIdx].name}`);
-        } else {
-          showGestureHud(dx < 0 ? '⏩ +2s' : '⏪ -2s');
-          seekTo(Math.max(0, Math.min(state.playback.duration || 5, (state.playback.time || 0) + (dx < 0 ? 2 : -2))));
-        }
-        return;
-      }
-
-      // Tap / Double-Tap
-      if (Math.abs(dx) < 18 && Math.abs(dy) < 18 && dt < 320) {
-        const now = Date.now();
-        const rect = wrap.getBoundingClientRect();
-        const relX = (endX - rect.left) / Math.max(1, rect.width);
-        if (now - lastTapTime < 280 && Math.abs(endX - lastTapX) < 80) {
-          clearTimeout(singleTapTimer);
-          lastTapTime = 0;
-          if (previewZoom > 1.05) {
-            previewZoom = 1;
-            const cvs = wrap.querySelector('canvas');
-            if (cvs) cvs.style.transform = '';
-            showGestureHud('🔍 Reset 100%');
-          } else {
-            const delta = relX < 0.5 ? -2 : 2;
-            const nextT = Math.max(0, Math.min(state.playback.duration || 5, (state.playback.time || 0) + delta));
-            seekTo(nextT);
-            showGestureHud(delta < 0 ? '⏪ -2s' : '⏩ +2s');
-          }
-        } else {
-          lastTapTime = now;
-          lastTapX = endX;
-          singleTapTimer = setTimeout(() => {
-            setPlaying(!state.playback.playing);
-            showGestureHud(state.playback.playing ? '▶ Playing' : '❚❚ Paused');
-          }, 240);
-        }
-      }
-    }, { passive: true });
-  })();
-  // ================= END MOBILE_GESTURE_DEV_V4_MARKER =================
 
   requestAnimationFrame(tick);
   }
@@ -20879,6 +20284,605 @@ Customize text, VFX, and timing.`;
       toast('Could not load URL project: ' + err.message);
     }
   })();
+
+  // ================= STUDIO_PRO_V4_MARKER: VOICEOVER + BACKGROUNDS + PACKETS + BROADCAST HUD =================
+  state.studioPro = state.studioPro || {
+    bgStyle: 'default',
+    diagramPackets: true,
+    progressBar: true,
+    chapterPill: true,
+    cinemaPolish: true,
+    voice: {
+      enabled: false,
+      accent: 'en-IN',
+      gender: 'female',
+      tone: 'narrator',
+      mode: 'sentence',
+      rate: 1.0,
+      pitch: 1.0
+    }
+  };
+
+  var STUDIO_TONE_PRESETS = {
+    narrator: { rate: 1.0, pitch: 1.0 },
+    energetic: { rate: 1.18, pitch: 1.08 },
+    documentary: { rate: 0.90, pitch: 0.84 },
+    teacher: { rate: 0.96, pitch: 1.04 },
+    news: { rate: 1.08, pitch: 0.96 }
+  };
+
+  const FEMALE_VOICE_HINTS = ['neerja', 'veena', 'heera', 'samantha', 'victoria', 'karen', 'moira', 'tessa', 'fiona', 'kate', 'serena', 'susan', 'zira', 'aria', 'jenny', 'sonia', 'libby', 'female', 'woman', 'swara', 'lekha', 'aditi', 'raveena'];
+  const MALE_VOICE_HINTS = ['prabhat', 'rishi', 'daniel', 'alex', 'fred', 'oliver', 'arthur', 'david', 'mark', 'guy', 'ryan', 'george', 'james', 'male', 'man', 'madhur', 'hemant', 'ravish'];
+
+  var studioVoiceover = (() => {
+    let voices = [];
+    let lastSpokenSentenceIdx = -1;
+    let lastSpokenTokenId = null;
+
+    function loadVoices() {
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+      voices = window.speechSynthesis.getVoices() || [];
+      updateVoiceLabel();
+      return voices;
+    }
+
+    function pickBestVoice() {
+      if (!voices.length) loadVoices();
+      if (!voices.length) return null;
+      const cfg = state.studioPro.voice;
+      const targetLang = (cfg.accent || 'en-IN').toLowerCase();
+      const targetGender = (cfg.gender || 'female').toLowerCase();
+
+      let pool = voices;
+      if (targetLang !== 'auto') {
+        const exact = voices.filter(v => (v.lang || '').toLowerCase() === targetLang);
+        const prefix = voices.filter(v => (v.lang || '').toLowerCase().startsWith(targetLang.split('-')[0]));
+        pool = exact.length ? exact : (prefix.length ? prefix : voices);
+      }
+
+      if (targetGender === 'female' || targetGender === 'male') {
+        const hints = targetGender === 'female' ? FEMALE_VOICE_HINTS : MALE_VOICE_HINTS;
+        const genderMatches = pool.filter(v => {
+          const n = (v.name || '').toLowerCase();
+          return hints.some(h => n.includes(h));
+        });
+        if (genderMatches.length) return genderMatches[0];
+      }
+      return pool[0] || voices[0];
+    }
+
+    function updateVoiceLabel() {
+      const el = document.getElementById('spVoiceMatchedLabel');
+      if (!el) return;
+      const v = pickBestVoice();
+      if (!('speechSynthesis' in window)) {
+        el.textContent = 'Web Speech API not supported in this browser.';
+        return;
+      }
+      el.textContent = v ? `Matched Voice: ${v.name} (${v.lang})` : 'Waiting for system voices...';
+    }
+
+    function cleanSpokenText(raw) {
+      return String(raw || '')
+        .replace(/\[[^\]]+\]/g, '')
+        .replace(/[#*_`~]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function speakText(text, interrupt = true) {
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+      const clean = cleanSpokenText(text);
+      if (!clean) return;
+      const cfg = state.studioPro.voice;
+      if (interrupt) window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(clean);
+      const chosen = pickBestVoice();
+      if (chosen) {
+        utter.voice = chosen;
+        utter.lang = chosen.lang;
+      } else if (cfg.accent && cfg.accent !== 'auto') {
+        utter.lang = cfg.accent;
+      }
+      let basePitch = Number(cfg.pitch) || 1.0;
+      if (chosen) {
+        const n = (chosen.name || '').toLowerCase();
+        const looksFemale = FEMALE_VOICE_HINTS.some(h => n.includes(h));
+        const looksMale = MALE_VOICE_HINTS.some(h => n.includes(h));
+        if (cfg.gender === 'male' && looksFemale && !looksMale) basePitch = Math.max(0.72, basePitch - 0.16);
+        if (cfg.gender === 'female' && looksMale && !looksFemale) basePitch = Math.min(1.32, basePitch + 0.14);
+      }
+      utter.rate = Math.max(0.65, Math.min(1.8, (Number(cfg.rate) || 1.0) * (state.playback.speed || 1)));
+      utter.pitch = Math.max(0.65, Math.min(1.45, basePitch));
+      utter.volume = state.sfx && state.sfx.muted ? 0 : 1;
+      try { window.speechSynthesis.speak(utter); } catch (_) {}
+    }
+
+    function onSentence(sent) {
+      if (!state.studioPro.voice.enabled || !sent) return;
+      if (state.studioPro.voice.mode !== 'sentence') return;
+      if (sent.idx === lastSpokenSentenceIdx) return;
+      lastSpokenSentenceIdx = sent.idx;
+      const text = sent.rawText || sent.text || state.tokens.filter(t => t.sIdx === sent.idx).map(t => t.text).join(' ');
+      speakText(text, true);
+    }
+
+    function onToken(tok) {
+      if (!state.studioPro.voice.enabled || !tok) return;
+      if (state.studioPro.voice.mode !== 'word') return;
+      if (tok.id === lastSpokenTokenId) return;
+      lastSpokenTokenId = tok.id;
+      speakText(tok.text, true);
+    }
+
+    function stop() {
+      lastSpokenSentenceIdx = -1;
+      lastSpokenTokenId = null;
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+
+    function testSample() {
+      const acc = state.studioPro.voice.accent;
+      const samples = {
+        'en-IN': 'Welcome to Explainer Studio. Let us break down this architecture step by step with crystal-clear clarity.',
+        'hi-IN': 'Explainer Studio mein aapka swagat hai. Aaiye is concept ko step by step samajhte hain.',
+        'en-GB': 'Welcome to Explainer Studio. Here is how modern systems scale cleanly in under sixty seconds.',
+        'en-AU': 'Welcome to Explainer Studio. Watch how every piece of this workflow connects in real time.',
+        'en-US': 'Welcome to Explainer Studio. Let us turn complex ideas into studio-grade visual explanations.'
+      };
+      speakText(samples[acc] || samples['en-US'], true);
+    }
+
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    return { onSentence, onToken, stop, testSample, updateVoiceLabel, speakText };
+  })();
+
+  function drawStudioProBackground(c, W, H, t, scale, energy) {
+    const style = (state.studioPro && state.studioPro.bgStyle) || 'default';
+    if (style === 'default' || (state.vfx && state.vfx.bgMode === 'transparent')) return;
+    c.save();
+    if (style === 'aurora') {
+      const g = c.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, '#070b18');
+      g.addColorStop(0.5, '#0c1228');
+      g.addColorStop(1, '#090d1c');
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+      const orbs = [
+        { x: W * (0.24 + 0.08 * Math.sin(t * 0.45)), y: H * (0.28 + 0.06 * Math.cos(t * 0.35)), r: Math.max(W, H) * 0.44, col: 'rgba(99, 102, 241, 0.26)' },
+        { x: W * (0.78 + 0.07 * Math.cos(t * 0.4)), y: H * (0.34 + 0.08 * Math.sin(t * 0.32)), r: Math.max(W, H) * 0.40, col: 'rgba(56, 189, 248, 0.22)' },
+        { x: W * (0.52 + 0.09 * Math.sin(t * 0.28 + 1.5)), y: H * (0.76 + 0.05 * Math.cos(t * 0.38)), r: Math.max(W, H) * 0.42, col: 'rgba(236, 72, 153, 0.16)' }
+      ];
+      orbs.forEach(o => {
+        const rg = c.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+        rg.addColorStop(0, o.col);
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = rg;
+        c.fillRect(0, 0, W, H);
+      });
+    } else if (style === 'cybergrid') {
+      c.fillStyle = '#050814';
+      c.fillRect(0, 0, W, H);
+      const horizonY = H * 0.56;
+      const glow = c.createRadialGradient(W * 0.5, horizonY, 0, W * 0.5, horizonY, W * 0.65);
+      glow.addColorStop(0, 'rgba(56, 189, 248, 0.20)');
+      glow.addColorStop(1, 'rgba(5, 8, 20, 0)');
+      c.fillStyle = glow;
+      c.fillRect(0, 0, W, H);
+      c.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+      c.lineWidth = Math.max(1, 1.1 * scale);
+      for (let i = -10; i <= 10; i++) {
+        c.beginPath();
+        c.moveTo(W * 0.5 + i * W * 0.045, horizonY);
+        c.lineTo(W * 0.5 + i * W * 0.22, H);
+        c.stroke();
+      }
+      const shift = (t * 0.35) % 1;
+      for (let j = 0; j < 10; j++) {
+        const p = Math.pow((j + shift) / 10, 1.85);
+        const y = horizonY + p * (H - horizonY);
+        c.beginPath();
+        c.moveTo(0, y);
+        c.lineTo(W, y);
+        c.stroke();
+      }
+    } else if (style === 'studioLight') {
+      c.fillStyle = '#0b1020';
+      c.fillRect(0, 0, W, H);
+      const key = c.createRadialGradient(W * 0.5, H * 0.16, 0, W * 0.5, H * 0.35, Math.max(W, H) * 0.72);
+      key.addColorStop(0, 'rgba(148, 163, 184, 0.16)');
+      key.addColorStop(0.55, 'rgba(30, 41, 59, 0.08)');
+      key.addColorStop(1, 'rgba(2, 6, 23, 0.5)');
+      c.fillStyle = key;
+      c.fillRect(0, 0, W, H);
+      c.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+      c.lineWidth = 1;
+      const step = Math.round(48 * scale);
+      for (let x = 0; x < W; x += step) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+      for (let y = 0; y < H; y += step) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    } else if (style === 'constellation') {
+      c.fillStyle = '#070b16';
+      c.fillRect(0, 0, W, H);
+      const pts = [];
+      for (let k = 0; k < 24; k++) {
+        const px = ((k * 173.3) % 100) / 100 * W + Math.sin(t * 0.4 + k) * 26 * scale;
+        const py = ((k * 97.7) % 100) / 100 * H + Math.cos(t * 0.35 + k * 1.3) * 22 * scale;
+        pts.push({ x: px, y: py });
+      }
+      c.strokeStyle = 'rgba(99, 102, 241, 0.15)';
+      c.lineWidth = 1 * scale;
+      const maxD = 220 * scale;
+      for (let a = 0; a < pts.length; a++) {
+        for (let b = a + 1; b < pts.length; b++) {
+          const dx = pts[a].x - pts[b].x, dy = pts[a].y - pts[b].y;
+          if (dx * dx + dy * dy < maxD * maxD) {
+            c.beginPath(); c.moveTo(pts[a].x, pts[a].y); c.lineTo(pts[b].x, pts[b].y); c.stroke();
+          }
+        }
+      }
+      c.fillStyle = 'rgba(129, 140, 248, 0.55)';
+      pts.forEach(p => { c.beginPath(); c.arc(p.x, p.y, 2.4 * scale, 0, Math.PI * 2); c.fill(); });
+    } else if (style === 'minimalDark') {
+      c.fillStyle = '#06080f';
+      c.fillRect(0, 0, W, H);
+    } else if (style === 'paperLight') {
+      c.fillStyle = '#f8f7f3';
+      c.fillRect(0, 0, W, H);
+      c.strokeStyle = 'rgba(15, 23, 42, 0.045)';
+      c.lineWidth = 1;
+      const step = Math.round(40 * scale);
+      for (let x = 0; x < W; x += step) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+      for (let y = 0; y < H; y += step) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    }
+    c.restore();
+  }
+
+  function drawStudioProDiagramPackets(c, W, H, t, scale) {
+    if (!state.studioPro || !state.studioPro.diagramPackets) return;
+    if (!state.diagram || !state.diagram.enabled || !Array.isArray(state.diagram.items) || !state.diagram.items.length) return;
+    const byId = new Map();
+    state.diagram.items.forEach(it => { if (it && it.id) byId.set(it.id, it); });
+    const connectors = state.diagram.items.filter(it => it && (it.type === 'arrow' || it.type === 'line') && it.fromId && it.toId);
+    if (!connectors.length) return;
+    c.save();
+    connectors.forEach((edge, idx) => {
+      const a = byId.get(edge.fromId);
+      const b = byId.get(edge.toId);
+      if (!a || !b) return;
+      const ax = (a.x ?? 0.5) * W, ay = (a.y ?? 0.5) * H;
+      const bx = (b.x ?? 0.5) * W, by = (b.y ?? 0.5) * H;
+      const phase = ((t * 0.72) + idx * 0.23) % 1;
+      const px = ax + (bx - ax) * phase;
+      const py = ay + (by - ay) * phase;
+      const col = edge.color || '#38bdf8';
+      const rg = c.createRadialGradient(px, py, 0, px, py, 14 * scale);
+      rg.addColorStop(0, '#ffffff');
+      rg.addColorStop(0.35, col);
+      rg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      c.fillStyle = rg;
+      c.beginPath();
+      c.arc(px, py, 14 * scale, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.arc(px, py, 3.2 * scale, 0, Math.PI * 2);
+      c.fill();
+    });
+    c.restore();
+  }
+
+  function drawStudioProBroadcastHUD(c, W, H, t, scale, activeSentence, activeToken) {
+    const sp = state.studioPro;
+    if (!sp) return;
+    c.save();
+    if (sp.cinemaPolish && (!state.vfx || state.vfx.bgMode !== 'transparent') && sp.bgStyle !== 'paperLight') {
+      const vig = c.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.36, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.28)');
+      c.fillStyle = vig;
+      c.fillRect(0, 0, W, H);
+    }
+    if (sp.progressBar) {
+      const dur = Math.max(0.1, state.playback.duration || 5);
+      const frac = Math.max(0, Math.min(1, t / dur));
+      const barH = Math.max(3, Math.round(4 * scale));
+      c.fillStyle = 'rgba(255,255,255,0.12)';
+      c.fillRect(0, 0, W, barH);
+      const pg = c.createLinearGradient(0, 0, W * frac, 0);
+      pg.addColorStop(0, '#6366f1');
+      pg.addColorStop(0.5, '#38bdf8');
+      pg.addColorStop(1, '#34d399');
+      c.fillStyle = pg;
+      c.fillRect(0, 0, W * frac, barH);
+    }
+    if (sp.chapterPill && Array.isArray(scenes) && scenes.length > 0) {
+      const sc = scenes[activeSceneIdx] || { name: 'Scene 1' };
+      const label = `${String(activeSceneIdx + 1).padStart(2, '0')} / ${String(scenes.length).padStart(2, '0')}  ·  ${String(sc.name || 'EXPLAINER').toUpperCase()}`;
+      const isVert = state.aspect === '9:16';
+      const padX = Math.round((isVert ? 24 : 32) * scale);
+      const padY = Math.round((isVert ? 74 : 26) * scale);
+      const fs = Math.round(13 * scale);
+      c.font = `700 ${fs}px Inter, system-ui, sans-serif`;
+      const tw = c.measureText(label).width;
+      const pw = tw + 26 * scale;
+      const ph = 28 * scale;
+      c.fillStyle = sp.bgStyle === 'paperLight' ? 'rgba(15, 23, 42, 0.88)' : 'rgba(15, 23, 42, 0.72)';
+      c.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      c.lineWidth = 1.2 * scale;
+      roundRect(c, padX, padY, pw, ph, ph / 2);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#38bdf8';
+      c.beginPath();
+      c.arc(padX + 12 * scale, padY + ph / 2, 3.5 * scale, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#f8fafc';
+      c.textAlign = 'left';
+      c.textBaseline = 'middle';
+      c.fillText(label, padX + 22 * scale, padY + ph / 2 + 0.5 * scale);
+    }
+    c.restore();
+  }
+
+  function syncStudioProUI() {
+    const sp = state.studioPro;
+    const vBtn = document.getElementById('previewVoiceBtn');
+    if (vBtn) {
+      vBtn.classList.toggle('active', !!sp.voice.enabled);
+      vBtn.textContent = sp.voice.enabled ? '🗣️ Voice On' : '🗣️ Voice Off';
+    }
+    const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+    const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+    setChk('spVoiceEnabled', sp.voice.enabled);
+    setVal('spVoiceAccent', sp.voice.accent);
+    setVal('spVoiceGender', sp.voice.gender);
+    setVal('spVoiceTone', sp.voice.tone);
+    setVal('spVoiceMode', sp.voice.mode);
+    setVal('spVoiceRate', sp.voice.rate);
+    setVal('spVoicePitch', sp.voice.pitch);
+    const rv = document.getElementById('spVoiceRateVal');
+    if (rv) rv.textContent = Number(sp.voice.rate).toFixed(2) + '×';
+    const pv = document.getElementById('spVoicePitchVal');
+    if (pv) pv.textContent = Number(sp.voice.pitch).toFixed(2);
+    setVal('spBgStyle', sp.bgStyle);
+    setChk('spDiagPackets', sp.diagramPackets);
+    setChk('spProgressBar', sp.progressBar);
+    setChk('spChapterPill', sp.chapterPill);
+    setChk('spCinemaPolish', sp.cinemaPolish);
+    studioVoiceover.updateVoiceLabel();
+  }
+
+  function applyStudioProFromProject(p) {
+    if (!p || typeof p !== 'object') return;
+    if (!state.studioPro) state.studioPro = { bgStyle: 'default', diagramPackets: true, progressBar: true, chapterPill: true, cinemaPolish: true, voice: { enabled: false, accent: 'en-IN', gender: 'female', tone: 'narrator', mode: 'sentence', rate: 1.0, pitch: 1.0 } };
+    const spIn = p.studioPro || {};
+    const vIn = p.voiceover || p.audio || spIn.voice || {};
+    if (spIn.bgStyle) state.studioPro.bgStyle = spIn.bgStyle;
+    if (typeof spIn.diagramPackets === 'boolean') state.studioPro.diagramPackets = spIn.diagramPackets;
+    if (typeof spIn.progressBar === 'boolean') state.studioPro.progressBar = spIn.progressBar;
+    if (typeof spIn.chapterPill === 'boolean') state.studioPro.chapterPill = spIn.chapterPill;
+    if (typeof spIn.cinemaPolish === 'boolean') state.studioPro.cinemaPolish = spIn.cinemaPolish;
+    if (typeof vIn.enabled === 'boolean') state.studioPro.voice.enabled = vIn.enabled;
+    if (vIn.accent) state.studioPro.voice.accent = vIn.accent;
+    if (vIn.gender) state.studioPro.voice.gender = vIn.gender;
+    if (vIn.tone && STUDIO_TONE_PRESETS[vIn.tone]) {
+      state.studioPro.voice.tone = vIn.tone;
+      state.studioPro.voice.rate = vIn.rate || STUDIO_TONE_PRESETS[vIn.tone].rate;
+      state.studioPro.voice.pitch = vIn.pitch || STUDIO_TONE_PRESETS[vIn.tone].pitch;
+    }
+    if (vIn.mode) state.studioPro.voice.mode = vIn.mode;
+    syncStudioProUI();
+  }
+
+  (function bindStudioProEvents() {
+    const modal = document.getElementById('studioProModal');
+    const openBtn = document.getElementById('openStudioProBtn');
+    const closeBtn = document.getElementById('closeStudioProBtn');
+    const vBtn = document.getElementById('previewVoiceBtn');
+    if (openBtn && modal) openBtn.addEventListener('click', () => { syncStudioProUI(); modal.classList.add('open'); });
+    if (closeBtn && modal) closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+    if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+    if (vBtn) vBtn.addEventListener('click', () => {
+      state.studioPro.voice.enabled = !state.studioPro.voice.enabled;
+      if (!state.studioPro.voice.enabled) studioVoiceover.stop();
+      syncStudioProUI();
+      toast(state.studioPro.voice.enabled ? '🗣️ AI Voiceover Enabled' : '🔇 AI Voiceover Disabled');
+    });
+    const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+    on('spVoiceEnabled', 'change', (e) => { state.studioPro.voice.enabled = e.target.checked; if (!e.target.checked) studioVoiceover.stop(); syncStudioProUI(); });
+    on('spVoiceAccent', 'change', (e) => { state.studioPro.voice.accent = e.target.value; studioVoiceover.updateVoiceLabel(); });
+    on('spVoiceGender', 'change', (e) => { state.studioPro.voice.gender = e.target.value; studioVoiceover.updateVoiceLabel(); });
+    on('spVoiceTone', 'change', (e) => {
+      state.studioPro.voice.tone = e.target.value;
+      const pr = STUDIO_TONE_PRESETS[e.target.value];
+      if (pr) { state.studioPro.voice.rate = pr.rate; state.studioPro.voice.pitch = pr.pitch; }
+      syncStudioProUI();
+    });
+    on('spVoiceMode', 'change', (e) => { state.studioPro.voice.mode = e.target.value; });
+    on('spVoiceRate', 'input', (e) => { state.studioPro.voice.rate = parseFloat(e.target.value); syncStudioProUI(); });
+    on('spVoicePitch', 'input', (e) => { state.studioPro.voice.pitch = parseFloat(e.target.value); syncStudioProUI(); });
+    on('spTestVoiceBtn', 'click', () => studioVoiceover.testSample());
+    on('spStopVoiceBtn', 'click', () => studioVoiceover.stop());
+    on('spBgStyle', 'change', (e) => { state.studioPro.bgStyle = e.target.value; });
+    on('spDiagPackets', 'change', (e) => { state.studioPro.diagramPackets = e.target.checked; });
+    on('spProgressBar', 'change', (e) => { state.studioPro.progressBar = e.target.checked; });
+    on('spChapterPill', 'change', (e) => { state.studioPro.chapterPill = e.target.checked; });
+    on('spCinemaPolish', 'change', (e) => { state.studioPro.cinemaPolish = e.target.checked; });
+    syncStudioProUI();
+  })();
+  // ================= END STUDIO_PRO_V4_MARKER =================
+
+
+  // ================= MOBILE_GESTURE_DEV_V4_MARKER JS =================
+  (function initDevInfoAndMobileUX() {
+    // 1. Developer Info Modal
+    const devModal = document.getElementById('devInfoModal');
+    const openDevBtn = document.getElementById('openDevInfoBtn');
+    const closeDevBtn = document.getElementById('closeDevInfoBtn');
+    const copyMcpBtn = document.getElementById('copyDevMcpBtn');
+    const mcpInput = document.getElementById('devMcpUrlInput');
+    if (openDevBtn && devModal) openDevBtn.addEventListener('click', () => devModal.classList.add('open'));
+    if (closeDevBtn && devModal) closeDevBtn.addEventListener('click', () => devModal.classList.remove('open'));
+    if (devModal) devModal.addEventListener('click', (e) => { if (e.target === devModal) devModal.classList.remove('open'); });
+    if (copyMcpBtn && mcpInput) {
+      copyMcpBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(mcpInput.value);
+          toast('✅ Copied MCP URL!');
+        } catch (_) {
+          mcpInput.select();
+          document.execCommand('copy');
+          toast('✅ Copied MCP URL!');
+        }
+      });
+    }
+
+    // 2. Mobile Bottom Navigation Bar
+    const mNav = document.getElementById('mobileBottomNav');
+    if (mNav) {
+      const mBtns = Array.from(mNav.querySelectorAll('button[data-mnav]'));
+      const setActiveM = (k) => mBtns.forEach(b => b.classList.toggle('active', b.dataset.mnav === k));
+      mBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.mnav;
+          if (target === 'pro') {
+            const spm = document.getElementById('studioProModal');
+            if (spm) { if (typeof syncStudioProUI === 'function') syncStudioProUI(); spm.classList.add('open'); }
+            return;
+          }
+          if (target === 'dev') {
+            if (devModal) devModal.classList.add('open');
+            return;
+          }
+          setActiveM(target);
+          if (target === 'stage') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+          const tabBtn = document.querySelector(`.nav-tab[data-pane="${target}"]`);
+          if (tabBtn) tabBtn.click();
+          const sb = document.querySelector('.sidebar');
+          if (sb) sb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
+
+    // 3. Touch Gestures on Canvas Stage (Tap Play/Pause, Double-Tap Seek -2s/+2s, Swipe Scene, Pinch Zoom)
+    const wrap = document.getElementById('canvasWrap');
+    if (!wrap) return;
+    const hud = document.createElement('div');
+    hud.className = 'gesture-hud';
+    wrap.style.position = wrap.style.position || 'relative';
+    wrap.appendChild(hud);
+    let hudTimer = null;
+    function showGestureHud(msg) {
+      hud.textContent = msg;
+      hud.classList.add('show');
+      clearTimeout(hudTimer);
+      hudTimer = setTimeout(() => hud.classList.remove('show'), 750);
+    }
+
+    let touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+    let lastTapTime = 0, lastTapX = 0, singleTapTimer = null;
+    let pinchStartDist = 0, previewZoom = 1;
+
+    wrap.addEventListener('touchstart', (e) => {
+      // If user is actively live-editing a diagram node, let diagram pointer handler take control
+      if (state.diagram && state.diagram.enabled && state.diagram.selectedItemId) {
+        wrap.classList.add('diagram-touch-lock');
+        return;
+      }
+      wrap.classList.remove('diagram-touch-lock');
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinchStartDist = Math.hypot(dx, dy);
+        return;
+      }
+      if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = Date.now();
+      }
+    }, { passive: true });
+
+    wrap.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        previewZoom = Math.max(1, Math.min(2.2, previewZoom * (dist / pinchStartDist)));
+        pinchStartDist = dist;
+        const cvs = wrap.querySelector('canvas');
+        if (cvs) cvs.style.transform = previewZoom > 1.03 ? `scale(${previewZoom.toFixed(2)})` : '';
+        showGestureHud(`🔍 ${Math.round(previewZoom * 100)}%`);
+      }
+    }, { passive: true });
+
+    wrap.addEventListener('touchend', (e) => {
+      if (e.touches.length < 2) pinchStartDist = 0;
+      if (e.changedTouches.length !== 1) return;
+      if (state.diagram && state.diagram.enabled && state.diagram.selectedItemId) return;
+
+      const endX = e.changedTouches[0].clientX;
+      const endY = e.changedTouches[0].clientY;
+      const dx = endX - touchStartX;
+      const dy = endY - touchStartY;
+      const dt = Date.now() - touchStartTime;
+
+      // Horizontal Swipe -> Switch Scene
+      if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 450) {
+        clearTimeout(singleTapTimer);
+        if (Array.isArray(scenes) && scenes.length > 1) {
+          const nextIdx = dx < 0 ? (activeSceneIdx + 1) % scenes.length : (activeSceneIdx - 1 + scenes.length) % scenes.length;
+          setPlaying(false);
+          switchScene(nextIdx, false);
+          showGestureHud(dx < 0 ? `⏭ ${scenes[nextIdx].name}` : `⏮ ${scenes[nextIdx].name}`);
+        } else {
+          showGestureHud(dx < 0 ? '⏩ +2s' : '⏪ -2s');
+          seekTo(Math.max(0, Math.min(state.playback.duration || 5, (state.playback.time || 0) + (dx < 0 ? 2 : -2))));
+        }
+        return;
+      }
+
+      // Tap / Double-Tap
+      if (Math.abs(dx) < 18 && Math.abs(dy) < 18 && dt < 320) {
+        const now = Date.now();
+        const rect = wrap.getBoundingClientRect();
+        const relX = (endX - rect.left) / Math.max(1, rect.width);
+        if (now - lastTapTime < 280 && Math.abs(endX - lastTapX) < 80) {
+          clearTimeout(singleTapTimer);
+          lastTapTime = 0;
+          if (previewZoom > 1.05) {
+            previewZoom = 1;
+            const cvs = wrap.querySelector('canvas');
+            if (cvs) cvs.style.transform = '';
+            showGestureHud('🔍 Reset 100%');
+          } else {
+            const delta = relX < 0.5 ? -2 : 2;
+            const nextT = Math.max(0, Math.min(state.playback.duration || 5, (state.playback.time || 0) + delta));
+            seekTo(nextT);
+            showGestureHud(delta < 0 ? '⏪ -2s' : '⏩ +2s');
+          }
+        } else {
+          lastTapTime = now;
+          lastTapX = endX;
+          singleTapTimer = setTimeout(() => {
+            setPlaying(!state.playback.playing);
+            showGestureHud(state.playback.playing ? '▶ Playing' : '❚❚ Paused');
+          }, 240);
+        }
+      }
+    }, { passive: true });
+  })();
+  // ================= END MOBILE_GESTURE_DEV_V4_MARKER =================
+
   requestAnimationFrame(tick);
 })();
 </script>
