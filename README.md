@@ -156,6 +156,31 @@ flowchart LR
 
 ---
 
+
+### 📁 Modular Project Structure (Fast Load & On-Demand Runtime)
+
+```text
+explainer-studio/
+├── index.html                  # Lightweight HTML shell (~190 KB, zero render-blocking Three.js)
+├── styles/
+│   ├── main.css                # Core desktop studio theme & layout (browser-cached)
+│   └── mobile.css              # Mobile-first CSS (media="screen and (max-width: 900px)")
+├── src/
+│   ├── core/
+│   │   ├── lazy-loader.js      # On-demand runtime loader for Voiceover & Three.js
+│   │   └── engine.js           # Core Canvas 2D timeline, diagrams, VFX, SFX & JSON v3 engine
+│   └── modules/
+│       ├── studio-pro-bg.js    # 6 Animated Studio Backgrounds, Data Packets & Broadcast HUD
+│       ├── voiceover.js        # Lazy-loaded AI Voiceover (India/USA/UK/AU/Hindi, Male/Female)
+│       └── mobile-gestures.js  # Touch Gestures, Mobile Bottom Nav & Developer Info Modal
+└── mcp-server/
+    ├── worker.js               # Cloudflare Worker Remote MCP v4.0 (11 Specialist Skills)
+    ├── server.mjs              # Local stdio MCP server
+    └── package.json
+```
+
+---
+
 ## 🔥 10 Copy-Paste Prompt Examples
 
 Once connected to **Explainer Studio MCP** (or using the **Gemini Gem / Skill**), paste any of these 10 prompts directly into Gemini, Claude, or Cursor to generate a complete, ready-to-render video link:
